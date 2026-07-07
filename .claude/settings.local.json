@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(flutter run *)",
+      "Bash(echo \"started with pid $!\")",
+      "Bash(dart run *)",
+      "Bash(flutter analyze *)",
+      "Bash(xcrun simctl *)",
+      "Bash(osascript *)",
+      "Bash(python3 *)",
+      "Bash(pkill -f \"run -t lib/main_dev.dart\")",
+      "Bash(ps -p 28653 -o pid,etime,time)",
+      "Bash(flutter devices *)",
+      "Bash(grep -v -E '\\\\.\\(lock|iml\\)$')",
+      "Bash(flutter pub *)",
+      "Bash(pkill -f \"run -t lib/main_dev.dart\\\\|run -d 283B847D\")",
+      "Bash(flutter test *)",
+      "Bash(kill 57285)",
+      "Bash(xargs -r kill)",
+      "Bash(cliclick -h)",
+      "Bash(cliclick dd:1134,650 w:80 dm:1134,550 w:80 dm:1134,450 w:80 dm:1134,350 w:80 du:1134,350)"
+    ]
+  }
+}

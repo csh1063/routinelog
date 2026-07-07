@@ -1,0 +1,105 @@
+import 'package:collection/collection.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../activity_types/activity_type.dart';
+import '../../../../activity_types/activity_type_registry.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/day_of_week.dart';
+import '../../../stats/application/stats_engine.dart';
+import '../../../stats/application/stats_providers.dart';
+import '../../../stats/domain/best_pattern.dart';
+import '../../domain/folder.dart';
+
+class FolderCard extends ConsumerWidget {
+  const FolderCard({super.key, required this.folder, required this.onTap});
+
+  final Folder folder;
+  final VoidCallback onTap;
+
+  /// "화 18:00 수인분당선 3-1 30%"처럼, 오늘 요일 기준 베스트 조합을 한 줄로 요약한다.
+  String _summaryLine(ActivityType activityType, BestPattern? pattern) {
+    final today = DateTime.now().weekday;
+    if (pattern == null) return '아직 ${weekdayLabel(today)}요일 기록이 없어요';
+
+    final startMinute = pattern.conditions[timeBucketDimensionKey] as int?;
+    final timeLabel = startMinute == null
+        ? ''
+        : '${(startMinute ~/ 60).toString().padLeft(2, '0')}:'
+              '${(startMinute % 60).toString().padLeft(2, '0')}';
+
+    final hasCarDoor =
+        pattern.conditions.containsKey('carNumber') &&
+        pattern.conditions.containsKey('doorNumber');
+    final parts = <String>[weekdayLabel(today), if (timeLabel.isNotEmpty) timeLabel];
+    for (final field in activityType.fieldSchema.where((f) => !f.isOutcomeField)) {
+      // 리스트 한 줄 요약에는 행선지/탑승역은 빼고 간단히 보여준다(탑승역은 "베스트" 카드에서만).
+      if (field.key == 'direction' || field.key == 'boardingStation') continue;
+      if (!pattern.conditions.containsKey(field.key)) continue;
+      if (hasCarDoor && field.key == 'doorNumber') continue;
+      final value = pattern.conditions[field.key];
+      if (hasCarDoor && field.key == 'carNumber') {
+        parts.add('$value-${pattern.conditions['doorNumber']}');
+      } else if (field.type == FieldType.singleSelect) {
+        final option = field.options.firstWhereOrNull((o) => o.value == value);
+        parts.add(option?.label ?? '$value');
+      } else {
+        parts.add('$value');
+      }
+    }
+    parts.add('${(pattern.headlineProbability * 100).round()}%');
+    return parts.join(' ');
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final activityType = ref.watch(activityTypeByIdProvider(folder.activityTypeId));
+    final pattern = ref.watch(
+      bestPatternResultProvider(folder.id, dayOfWeek: DateTime.now().weekday),
+    );
+    final (background, accent) = AppColors.colorForCategory(folder.id);
+    final summary = _summaryLine(activityType, pattern);
+
+    return Card(
+      color: background,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 22,
+                backgroundColor: accent,
+                child: const Icon(CupertinoIcons.folder_fill, color: Colors.white, size: 18),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      folder.name,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      summary,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black.withValues(alpha: 0.6),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(CupertinoIcons.chevron_forward, color: Colors.black.withValues(alpha: 0.3), size: 18),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
