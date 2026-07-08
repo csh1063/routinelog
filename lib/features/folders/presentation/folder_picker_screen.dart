@@ -31,16 +31,23 @@ class FolderPickerScreen extends ConsumerWidget {
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
               final folder = folders[index];
-              final (background, accent) = AppColors.colorForCategory(folder.id);
+              final (background, accent) = AppColors.colorForCategory(
+                folder.id,
+              );
               return Card(
                 color: background,
                 child: ListTile(
                   leading: CircleAvatar(
                     backgroundColor: accent,
-                    child: const Icon(CupertinoIcons.folder_fill, color: Colors.white, size: 18),
+                    child: const Icon(
+                      CupertinoIcons.folder_fill,
+                      color: Colors.white,
+                      size: 18,
+                    ),
                   ),
                   title: Text(folder.name),
-                  onTap: () => context.push(RoutePaths.logEntry(folder.id)),
+                  onTap: () =>
+                      context.pushReplacement(RoutePaths.logEntry(folder.id)),
                 ),
               );
             },

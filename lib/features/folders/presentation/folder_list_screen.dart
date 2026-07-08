@@ -13,8 +13,8 @@ import 'widgets/folder_card.dart';
 /// 앱의 홈 화면. 사용자가 만든 폴더들(예: "퇴근")을 보여준다.
 /// 폴더 하나하나가 독립된 통계 스코프이자, 나중에 다른 반복 행동을 추가할 때의 단위가 된다.
 ///
-/// 홈 화면이라 iOS의 "큰 타이틀" 내비게이션 바를 쓴다 — 이 앱에서 유일하게 떠 있는
-/// "+" 버튼을 원형 FAB(안드로이드/Material 고유의 패턴) 대신 내비게이션 바 오른쪽에 둔다.
+/// 내비게이션 바는 컴팩트 바 하나만 쓴다 — 왼쪽에 앱 이름, 오른쪽에 설정 버튼.
+/// "+"는 화면 우하단에 원형 플로팅 버튼으로 띄운다.
 class FolderListScreen extends ConsumerWidget {
   const FolderListScreen({super.key});
 
@@ -56,67 +56,112 @@ class FolderListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final foldersAsync = ref.watch(foldersStreamProvider);
 
-    return CupertinoPageScaffold(
-      backgroundColor: AppColors.cream,
-      child: CustomScrollView(
-        slivers: [
-          CupertinoSliverNavigationBar(
-            largeTitle: const Text('루틴로그'),
+    return Stack(
+      children: [
+        CupertinoPageScaffold(
+          backgroundColor: AppColors.cream,
+          navigationBar: CupertinoNavigationBar(
             backgroundColor: AppColors.cream,
             border: null,
-            leading: CupertinoButton(
+            automaticallyImplyLeading: false,
+            automaticallyImplyMiddle: false,
+            leading: Text(
+              '루틴로그',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: CupertinoColors.label.resolveFrom(context),
+              ),
+            ),
+            trailing: CupertinoButton(
               padding: EdgeInsets.zero,
               onPressed: () => context.push(RoutePaths.settings),
               child: const Icon(CupertinoIcons.gear_alt, size: 26),
             ),
-            trailing: CupertinoButton(
-              padding: EdgeInsets.zero,
-              onPressed: () => _onAddPressed(context),
-              child: const Icon(CupertinoIcons.add_circled_solid, size: 30),
-            ),
           ),
-          SliverFillRemaining(
-            hasScrollBody: true,
-            child: AsyncValueView(
-              value: foldersAsync,
-              data: (folders) {
-                if (folders.isEmpty) {
-                  return const _EmptyFoldersView();
-                }
-                return ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: folders.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final folder = folders[index];
-                    return Dismissible(
-                      key: ValueKey(folder.id),
-                      direction: DismissDirection.endToStart,
-                      confirmDismiss: (_) => _confirmDelete(context, folder.name),
-                      onDismissed: (_) => deleteFolderWithRecords(ref, folder.id),
-                      background: Container(
-                        alignment: Alignment.centerRight,
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.errorContainer,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Icon(
-                          CupertinoIcons.trash_fill,
-                          color: Theme.of(context).colorScheme.onErrorContainer,
-                        ),
+          child: AsyncValueView(
+            value: foldersAsync,
+            data: (folders) {
+              if (folders.isEmpty) {
+                return const _EmptyFoldersView();
+              }
+              return ListView.separated(
+                padding: const EdgeInsets.all(16),
+                itemCount: folders.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  final folder = folders[index];
+                  return Dismissible(
+                    key: ValueKey(folder.id),
+                    direction: DismissDirection.endToStart,
+                    confirmDismiss: (_) => _confirmDelete(context, folder.name),
+                    onDismissed: (_) => deleteFolderWithRecords(ref, folder.id),
+                    background: Container(
+                      alignment: Alignment.centerRight,
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.errorContainer,
+                        borderRadius: BorderRadius.circular(20),
                       ),
-                      child: FolderCard(
-                        folder: folder,
-                        onTap: () => context.push(RoutePaths.folderDetail(folder.id)),
+                      child: Icon(
+                        CupertinoIcons.trash_fill,
+                        color: Theme.of(context).colorScheme.onErrorContainer,
                       ),
-                    );
-                  },
-                );
-              },
-            ),
+                    ),
+                    child: FolderCard(
+                      folder: folder,
+                      onTap: () =>
+                          context.push(RoutePaths.folderDetail(folder.id)),
+                    ),
+                  );
+                },
+              );
+            },
           ),
-        ],
+        ),
+        Positioned(
+          right: 20,
+          bottom: 20,
+          child: SafeArea(
+            top: false,
+            left: false,
+            right: false,
+            child: _AddFab(onPressed: () => _onAddPressed(context)),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// + 버튼 — iOS 앱들이 종종 쓰는 원형 플로팅 버튼. Material의 기본 FAB 그림자/모양
+/// 대신, 이 앱의 "스티커" 톤(진한 아웃라인 + 부드러운 그림자)에 맞춘 원형 버튼이다.
+class _AddFab extends StatelessWidget {
+  const _AddFab({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoButton(
+      padding: EdgeInsets.zero,
+      onPressed: onPressed,
+      child: Container(
+        width: 58,
+        height: 58,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.skyBlueAccent,
+          border: Border.all(color: AppColors.outline, width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.outline.withValues(alpha: 0.25),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: const Icon(CupertinoIcons.add, color: Colors.white, size: 28),
       ),
     );
   }
@@ -156,7 +201,7 @@ class _EmptyFoldersView extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              '오른쪽 위 + 버튼으로\n첫 폴더를 만들어보세요 (예: 퇴근)',
+              '오른쪽 아래 + 버튼으로\n첫 폴더를 만들어보세요 (예: 퇴근)',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: CupertinoColors.secondaryLabel.resolveFrom(context),
