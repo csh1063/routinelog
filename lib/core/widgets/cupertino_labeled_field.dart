@@ -16,6 +16,7 @@ class CupertinoLabeledField extends StatefulWidget {
     this.onChanged,
     this.onSubmitted,
     this.autofocus = false,
+    this.focusNode,
     this.placeholder,
   }) : assert(
          initialValue == null || controller == null,
@@ -31,6 +32,11 @@ class CupertinoLabeledField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final bool autofocus;
+
+  /// 화면 전환 애니메이션이 끝난 다음에 포커스를 주는 식으로 자동 포커스 시점을
+  /// 직접 제어하고 싶을 때 넘긴다 — [autofocus]는 위젯이 뜨자마자 바로 포커스를
+  /// 줘서 키보드가 화면 전환과 동시에 올라와 움직임이 어색해질 수 있다.
+  final FocusNode? focusNode;
   final String? placeholder;
 
   @override
@@ -69,6 +75,7 @@ class _CupertinoLabeledFieldState extends State<CupertinoLabeledField> {
           ),
           CupertinoTextField.borderless(
             controller: _controller,
+            focusNode: widget.focusNode,
             padding: const EdgeInsets.symmetric(vertical: 2),
             autofocus: widget.autofocus,
             placeholder: widget.placeholder,

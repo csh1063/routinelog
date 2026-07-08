@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'activity_type.dart';
+import 'cafe_waiting/cafe_waiting_activity_type.dart';
 import 'subway/subway_activity_type.dart';
 
 part 'activity_type_registry.g.dart';
@@ -10,13 +11,17 @@ part 'activity_type_registry.g.dart';
 @riverpod
 List<ActivityType> activityTypeRegistry(Ref ref) => const [
   SubwayActivityType(),
+  CafeWaitingActivityType(),
 ];
 
 @riverpod
 ActivityType activityTypeById(Ref ref, String id) {
   return ref
       .watch(activityTypeRegistryProvider)
-      .firstWhere((type) => type.id == id, orElse: () {
-        throw ArgumentError('Unknown activity type id: $id');
-      });
+      .firstWhere(
+        (type) => type.id == id,
+        orElse: () {
+          throw ArgumentError('Unknown activity type id: $id');
+        },
+      );
 }

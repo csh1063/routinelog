@@ -58,7 +58,8 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: RoutePaths.createFolder,
-        builder: (context, state) => const CreateFolderScreen(),
+        builder: (context, state) =>
+            CreateFolderScreen(startRecordAfterCreate: state.extra == true),
       ),
       GoRoute(
         path: RoutePaths.pickFolderForRecord,
@@ -66,21 +67,18 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: '${RoutePaths.folders}/:folderId',
-        builder: (context, state) => FolderDetailScreen(
-          folderId: state.pathParameters['folderId']!,
-        ),
+        builder: (context, state) =>
+            FolderDetailScreen(folderId: state.pathParameters['folderId']!),
       ),
       GoRoute(
         path: '${RoutePaths.folders}/:folderId/log-entry',
-        builder: (context, state) => LogEntryFormScreen(
-          folderId: state.pathParameters['folderId']!,
-        ),
+        builder: (context, state) =>
+            LogEntryFormScreen(folderId: state.pathParameters['folderId']!),
       ),
       GoRoute(
         path: '${RoutePaths.folders}/:folderId/records',
-        builder: (context, state) => RecordListScreen(
-          folderId: state.pathParameters['folderId']!,
-        ),
+        builder: (context, state) =>
+            RecordListScreen(folderId: state.pathParameters['folderId']!),
       ),
       GoRoute(
         path: '${RoutePaths.folders}/:folderId/records/:recordId/edit',

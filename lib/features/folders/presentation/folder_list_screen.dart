@@ -178,18 +178,22 @@ class _EmptyFoldersView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(
-                color: AppColors.skyBlue,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.outline, width: 1.5),
-              ),
-              child: const Icon(
-                CupertinoIcons.folder_badge_plus,
-                size: 38,
-                color: AppColors.skyBlueAccent,
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: () => context.push(RoutePaths.createFolder),
+              child: Container(
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(
+                  color: AppColors.skyBlue,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.outline, width: 1.5),
+                ),
+                child: const Icon(
+                  CupertinoIcons.folder_badge_plus,
+                  size: 38,
+                  color: AppColors.skyBlueAccent,
+                ),
               ),
             ),
             const SizedBox(height: 20),
