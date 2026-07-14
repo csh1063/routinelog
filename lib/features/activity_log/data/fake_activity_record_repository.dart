@@ -14,13 +14,17 @@ import 'activity_record_repository.dart';
 class FakeActivityRecordRepository implements ActivityRecordRepository {
   FakeActivityRecordRepository(this.folderId) {
     _store.putIfAbsent(folderId, () => _seedFor(folderId));
-    _controllers.putIfAbsent(folderId, StreamController<List<ActivityRecord>>.broadcast);
+    _controllers.putIfAbsent(
+      folderId,
+      StreamController<List<ActivityRecord>>.broadcast,
+    );
   }
 
   final String folderId;
 
   static final Map<String, List<ActivityRecord>> _store = {};
-  static final Map<String, StreamController<List<ActivityRecord>>> _controllers = {};
+  static final Map<String, StreamController<List<ActivityRecord>>>
+  _controllers = {};
 
   /// 최근 3개월치 "선릉역 → 수인분당선 인천행 → 구성역 방면" 퇴근 기록을 흉내낸다.
   /// 평일은 매일, 토요일은 가끔(35%), 일요일은 전혀 없음 — 실제 통근 패턴에 가깝게.
@@ -70,7 +74,9 @@ class FakeActivityRecordRepository implements ActivityRecordRepository {
             'doorNumber': 2,
             'boardingStation': '선릉역',
             'seated': seated,
-            if (seated) 'seatedStation': seatedStationPool[random.nextInt(seatedStationPool.length)],
+            if (seated)
+              'seatedStation':
+                  seatedStationPool[random.nextInt(seatedStationPool.length)],
           },
         ),
       );
@@ -79,7 +85,8 @@ class FakeActivityRecordRepository implements ActivityRecordRepository {
   }
 
   List<ActivityRecord> get _records => _store[folderId]!;
-  StreamController<List<ActivityRecord>> get _controller => _controllers[folderId]!;
+  StreamController<List<ActivityRecord>> get _controller =>
+      _controllers[folderId]!;
 
   List<ActivityRecord> _sorted() =>
       [..._records]..sort((a, b) => b.timestamp.compareTo(a.timestamp));

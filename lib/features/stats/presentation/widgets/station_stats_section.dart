@@ -39,7 +39,8 @@ class StationStatsSection extends ConsumerWidget {
             _StationRow(
               key: ValueKey('boarding-${entry.conditions['boardingStation']}'),
               station: '${entry.conditions['boardingStation']}',
-              trailing: '${(entry.probability * 100).round()}% · ${entry.sampleSize}건',
+              trailing:
+                  '${(entry.probability * 100).round()}% · ${entry.sampleSize}건',
             ),
           const SizedBox(height: 24),
         ],
@@ -78,7 +79,9 @@ class _StationRow extends StatelessWidget {
           title: Text(station),
           trailing: Text(
             trailing,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(color: accent),
+            style: Theme.of(
+              context,
+            ).textTheme.titleSmall?.copyWith(color: accent),
           ),
         ),
       ),

@@ -8,16 +8,18 @@ part of 'folder_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// 앱 컨셉/기능이 아직 확정되지 않은 단계라 실제 백엔드 없이 인메모리 구현만 쓴다.
-/// keepAlive로 앱 생명주기 내내 같은 인스턴스를 유지해 만든 폴더가 화면 전환 중에
-/// 사라지지 않게 한다.
+/// 기기 로컬 SQLite에 저장하는 구현을 쓴다([SqliteFolderRepository]) — 아직 서버
+/// 백엔드가 없어서 우선 로컬에만 남기고, 나중에 옮기게 되면 이 프로바이더만
+/// 원격 구현체로 바꾸면 된다. keepAlive로 앱 생명주기 내내 같은 인스턴스를
+/// 유지해 만든 폴더가 화면 전환 중에 사라지지 않게 한다.
 
 @ProviderFor(folderRepository)
 final folderRepositoryProvider = FolderRepositoryProvider._();
 
-/// 앱 컨셉/기능이 아직 확정되지 않은 단계라 실제 백엔드 없이 인메모리 구현만 쓴다.
-/// keepAlive로 앱 생명주기 내내 같은 인스턴스를 유지해 만든 폴더가 화면 전환 중에
-/// 사라지지 않게 한다.
+/// 기기 로컬 SQLite에 저장하는 구현을 쓴다([SqliteFolderRepository]) — 아직 서버
+/// 백엔드가 없어서 우선 로컬에만 남기고, 나중에 옮기게 되면 이 프로바이더만
+/// 원격 구현체로 바꾸면 된다. keepAlive로 앱 생명주기 내내 같은 인스턴스를
+/// 유지해 만든 폴더가 화면 전환 중에 사라지지 않게 한다.
 
 final class FolderRepositoryProvider
     extends
@@ -27,9 +29,10 @@ final class FolderRepositoryProvider
           FolderRepository
         >
     with $Provider<FolderRepository> {
-  /// 앱 컨셉/기능이 아직 확정되지 않은 단계라 실제 백엔드 없이 인메모리 구현만 쓴다.
-  /// keepAlive로 앱 생명주기 내내 같은 인스턴스를 유지해 만든 폴더가 화면 전환 중에
-  /// 사라지지 않게 한다.
+  /// 기기 로컬 SQLite에 저장하는 구현을 쓴다([SqliteFolderRepository]) — 아직 서버
+  /// 백엔드가 없어서 우선 로컬에만 남기고, 나중에 옮기게 되면 이 프로바이더만
+  /// 원격 구현체로 바꾸면 된다. keepAlive로 앱 생명주기 내내 같은 인스턴스를
+  /// 유지해 만든 폴더가 화면 전환 중에 사라지지 않게 한다.
   FolderRepositoryProvider._()
     : super(
         from: null,
@@ -63,7 +66,7 @@ final class FolderRepositoryProvider
   }
 }
 
-String _$folderRepositoryHash() => r'833f988058009ea158e713529e157077c4a37548';
+String _$folderRepositoryHash() => r'edd461e03750685ad09af010a4a974d42d00cf81';
 
 @ProviderFor(foldersStream)
 final foldersStreamProvider = FoldersStreamProvider._();

@@ -47,7 +47,8 @@ class AddMenuSheet {
                     icon: CupertinoIcons.folder_badge_plus,
                     title: '새 폴더 만들기',
                     subtitle: '예: 퇴근, 출근',
-                    onTap: () => Navigator.of(context).pop(AddMenuChoice.createFolder),
+                    onTap: () =>
+                        Navigator.of(context).pop(AddMenuChoice.createFolder),
                   ),
                   const SizedBox(height: 10),
                   _MenuRow(
@@ -56,7 +57,8 @@ class AddMenuSheet {
                     icon: CupertinoIcons.add_circled_solid,
                     title: '기록 추가하기',
                     subtitle: '폴더를 고른 뒤 바로 입력',
-                    onTap: () => Navigator.of(context).pop(AddMenuChoice.addRecord),
+                    onTap: () =>
+                        Navigator.of(context).pop(AddMenuChoice.addRecord),
                   ),
                   const SizedBox(height: 16),
                   SizedBox(
@@ -127,7 +129,10 @@ class _MenuRow extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(

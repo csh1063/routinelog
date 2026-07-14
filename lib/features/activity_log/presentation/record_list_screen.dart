@@ -23,7 +23,10 @@ class RecordListScreen extends ConsumerWidget {
   final String folderId;
 
   /// 폴더 삭제 확인과 같은 폼(iOS 스타일 알럿)을 그대로 쓴다.
-  Future<bool> _confirmDelete(BuildContext context, ActivityRecord record) async {
+  Future<bool> _confirmDelete(
+    BuildContext context,
+    ActivityRecord record,
+  ) async {
     final timeLabel = DateFormat('MM/dd HH:mm').format(record.timestamp);
     final confirmed = await showCupertinoDialog<bool>(
       context: context,
@@ -50,7 +53,9 @@ class RecordListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final recordsAsync = ref.watch(activityRecordsStreamProvider(folderId));
     final folder = ref.watch(folderByIdProvider(folderId));
-    final activityType = ref.watch(activityTypeByIdProvider(folder.activityTypeId));
+    final activityType = ref.watch(
+      activityTypeByIdProvider(folder.activityTypeId),
+    );
     final filter = ref.watch(statsFilterControllerProvider(folderId));
 
     return Scaffold(
@@ -78,8 +83,12 @@ class RecordListScreen extends ConsumerWidget {
                     itemBuilder: (context, index) => RecordListTile(
                       record: filtered[index],
                       activityType: activityType,
+                      folder: folder,
                       onDelete: () async {
-                        final confirmed = await _confirmDelete(context, filtered[index]);
+                        final confirmed = await _confirmDelete(
+                          context,
+                          filtered[index],
+                        );
                         if (!confirmed) return;
                         await ref
                             .read(activityRecordRepositoryProvider(folderId))

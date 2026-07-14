@@ -24,8 +24,7 @@ class AsyncValueView<T> extends StatelessWidget {
           loading?.call(context) ??
           const Center(child: CircularProgressIndicator()),
       error: (e, st) =>
-          error?.call(e, st) ??
-          Center(child: Text('오류가 발생했습니다: $e')),
+          error?.call(e, st) ?? Center(child: Text('오류가 발생했습니다: $e')),
     );
   }
 }

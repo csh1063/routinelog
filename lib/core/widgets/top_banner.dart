@@ -7,10 +7,8 @@ void showTopBanner(BuildContext context, String message) {
   final overlay = Overlay.of(context);
   late OverlayEntry entry;
   entry = OverlayEntry(
-    builder: (context) => _TopBanner(
-      message: message,
-      onDone: () => entry.remove(),
-    ),
+    builder: (context) =>
+        _TopBanner(message: message, onDone: () => entry.remove()),
   );
   overlay.insert(entry);
 }
@@ -25,7 +23,8 @@ class _TopBanner extends StatefulWidget {
   State<_TopBanner> createState() => _TopBannerState();
 }
 
-class _TopBannerState extends State<_TopBanner> with SingleTickerProviderStateMixin {
+class _TopBannerState extends State<_TopBanner>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 250),
@@ -54,7 +53,10 @@ class _TopBannerState extends State<_TopBanner> with SingleTickerProviderStateMi
 
   @override
   Widget build(BuildContext context) {
-    final topInset = MediaQuery.paddingOf(context).top + kMinInteractiveDimensionCupertino + 8;
+    final topInset =
+        MediaQuery.paddingOf(context).top +
+        kMinInteractiveDimensionCupertino +
+        8;
     return Positioned(
       top: topInset,
       left: 16,
@@ -72,7 +74,11 @@ class _TopBannerState extends State<_TopBanner> with SingleTickerProviderStateMi
               color: CupertinoColors.systemBackground.resolveFrom(context),
               borderRadius: BorderRadius.circular(14),
               boxShadow: const [
-                BoxShadow(color: Color(0x26000000), blurRadius: 16, offset: Offset(0, 6)),
+                BoxShadow(
+                  color: Color(0x26000000),
+                  blurRadius: 16,
+                  offset: Offset(0, 6),
+                ),
               ],
             ),
             child: Text(

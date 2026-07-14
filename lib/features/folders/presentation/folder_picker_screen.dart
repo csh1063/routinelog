@@ -51,7 +51,7 @@ class FolderPickerScreen extends ConsumerWidget {
               }
               final folder = folders[index];
               final (background, accent) = AppColors.colorForCategory(
-                folder.id,
+                folder.activityTypeId,
               );
               return Card(
                 color: background,

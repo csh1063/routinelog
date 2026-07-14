@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../activity_types/activity_type.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../folders/domain/folder.dart';
 import '../../domain/best_pattern.dart';
 import 'best_pattern_format.dart';
 
@@ -12,10 +13,12 @@ class BestPatternRankingView extends StatelessWidget {
     super.key,
     required this.entries,
     required this.activityType,
+    required this.folder,
   });
 
   final List<BestPattern> entries;
   final ActivityType activityType;
+  final Folder folder;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +38,12 @@ class BestPatternRankingView extends StatelessWidget {
         for (var i = 0; i < entries.length; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: _PatternRow(rank: i + 1, pattern: entries[i], activityType: activityType),
+            child: _PatternRow(
+              rank: i + 1,
+              pattern: entries[i],
+              activityType: activityType,
+              folder: folder,
+            ),
           ),
       ],
     );
@@ -47,16 +55,18 @@ class _PatternRow extends StatelessWidget {
     required this.rank,
     required this.pattern,
     required this.activityType,
+    required this.folder,
   });
 
   final int rank;
   final BestPattern pattern;
   final ActivityType activityType;
+  final Folder folder;
 
   @override
   Widget build(BuildContext context) {
-    final (background, accent) = AppColors.categoryPalette[
-        (rank - 1) % AppColors.categoryPalette.length];
+    final (background, accent) = AppColors
+        .categoryPalette[(rank - 1) % AppColors.categoryPalette.length];
     final percentLabel = '${(pattern.headlineProbability * 100).round()}%';
 
     return DecoratedBox(
@@ -82,9 +92,20 @@ class _PatternRow extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  _Line(BestPatternFormat.timeLine(pattern)),
-                  _Line(BestPatternFormat.subwayInfoLine(pattern, activityType)),
-                  _Line(BestPatternFormat.stationLine(pattern)),
+                  if (activityType.rankAcrossAllWeekdays)
+                    _Line(BestPatternFormat.weekdayTimingLine(pattern))
+                  else ...[
+                    _Line(BestPatternFormat.timeLine(pattern)),
+                    _Line(
+                      BestPatternFormat.subwayInfoLine(
+                        pattern,
+                        activityType,
+                        folder,
+                      ),
+                    ),
+                    if (pattern.stationBreakdown.isNotEmpty)
+                      _Line(BestPatternFormat.stationLine(pattern)),
+                  ],
                 ],
               ),
             ),

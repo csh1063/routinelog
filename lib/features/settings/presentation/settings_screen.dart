@@ -32,21 +32,30 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   leading: const Icon(CupertinoIcons.doc_text),
                   title: const Text('이용약관'),
-                  trailing: const Icon(CupertinoIcons.chevron_forward, size: 16),
+                  trailing: const Icon(
+                    CupertinoIcons.chevron_forward,
+                    size: 16,
+                  ),
                   onTap: () => context.push(RoutePaths.termsOfService),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(CupertinoIcons.lock_shield),
                   title: const Text('개인정보처리방침'),
-                  trailing: const Icon(CupertinoIcons.chevron_forward, size: 16),
+                  trailing: const Icon(
+                    CupertinoIcons.chevron_forward,
+                    size: 16,
+                  ),
                   onTap: () => context.push(RoutePaths.privacyPolicy),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(CupertinoIcons.info_circle),
                   title: const Text('오픈소스 라이선스'),
-                  trailing: const Icon(CupertinoIcons.chevron_forward, size: 16),
+                  trailing: const Icon(
+                    CupertinoIcons.chevron_forward,
+                    size: 16,
+                  ),
                   onTap: () => _showLicenses(context),
                 ),
               ],

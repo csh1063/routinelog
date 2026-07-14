@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 
+import '../../../activity_types/activity_type.dart';
 import '../../../core/database/app_database.dart';
 import '../domain/folder.dart';
 import 'folder_repository.dart';
@@ -35,13 +37,27 @@ class SqliteFolderRepository implements FolderRepository {
     name: row['name'] as String,
     activityTypeId: row['activity_type_id'] as String,
     createdAt: DateTime.fromMillisecondsSinceEpoch(row['created_at'] as int),
+    customFieldSchema: _decodeSchema(row['custom_field_schema'] as String?),
+    resultLabel: row['result_label'] as String?,
   );
+
+  static List<ActivityFieldSchema>? _decodeSchema(String? json) {
+    if (json == null) return null;
+    final decoded = jsonDecode(json) as List<dynamic>;
+    return decoded
+        .map((e) => ActivityFieldSchema.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
 
   static Map<String, Object?> _toRow(Folder folder) => {
     'id': folder.id,
     'name': folder.name,
     'activity_type_id': folder.activityTypeId,
     'created_at': folder.createdAt.millisecondsSinceEpoch,
+    'custom_field_schema': folder.customFieldSchema == null
+        ? null
+        : jsonEncode(folder.customFieldSchema!.map((f) => f.toJson()).toList()),
+    'result_label': folder.resultLabel,
   };
 
   List<Folder> _sorted() =>
@@ -69,6 +85,8 @@ class SqliteFolderRepository implements FolderRepository {
   Future<Folder> createFolder({
     required String name,
     required String activityTypeId,
+    List<ActivityFieldSchema>? customFieldSchema,
+    String? resultLabel,
   }) async {
     await _hydrate();
     final folder = Folder(
@@ -76,6 +94,8 @@ class SqliteFolderRepository implements FolderRepository {
       name: name,
       activityTypeId: activityTypeId,
       createdAt: DateTime.now(),
+      customFieldSchema: customFieldSchema,
+      resultLabel: resultLabel,
     );
     final db = await AppDatabase.instance();
     await db.insert('folders', _toRow(folder));

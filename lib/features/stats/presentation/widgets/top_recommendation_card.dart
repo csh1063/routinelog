@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../activity_types/activity_type.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/day_of_week.dart';
+import '../../../folders/domain/folder.dart';
 import '../../application/stats_providers.dart';
 import 'best_pattern_format.dart';
 
@@ -15,14 +16,17 @@ class TopRecommendationCard extends ConsumerWidget {
     super.key,
     required this.folderId,
     required this.activityType,
+    required this.folder,
     this.dayOfWeek,
   });
 
   final String folderId;
   final ActivityType activityType;
+  final Folder folder;
   final int? dayOfWeek;
 
-  String get _title => dayOfWeek == null ? '전체 베스트' : '${weekdayLabel(dayOfWeek!)}요일 베스트';
+  String get _title =>
+      dayOfWeek == null ? '전체 베스트' : '${weekdayLabel(dayOfWeek!)}요일 베스트';
 
   String get _emptyStateTitle => dayOfWeek == null
       ? '아직 추천할 만큼 데이터가 없어요'
@@ -30,7 +34,9 @@ class TopRecommendationCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final pattern = ref.watch(bestPatternResultProvider(folderId, dayOfWeek: dayOfWeek));
+    final pattern = ref.watch(
+      bestPatternResultProvider(folderId, dayOfWeek: dayOfWeek),
+    );
 
     if (pattern == null) {
       return DecoratedBox(
@@ -44,9 +50,12 @@ class TopRecommendationCard extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(_emptyStateTitle, style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                _emptyStateTitle,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               const SizedBox(height: 4),
-              const Text('같은 시간대·열차 조합으로 앉은 기록이 2건 이상 쌓이면 여기에 추천이 떠요.'),
+              const Text('같은 조건 조합의 기록이 2건 이상 쌓이면 여기에 추천이 떠요.'),
             ],
           ),
         ),
@@ -78,9 +87,24 @@ class TopRecommendationCard extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  _ResultLine(value: BestPatternFormat.timeLine(pattern)),
-                  _ResultLine(value: BestPatternFormat.subwayInfoLine(pattern, activityType)),
-                  _ResultLine(value: BestPatternFormat.stationLine(pattern)),
+                  if (activityType.rankAcrossAllWeekdays)
+                    _ResultLine(
+                      value: BestPatternFormat.weekdayTimingLine(pattern),
+                    )
+                  else ...[
+                    _ResultLine(value: BestPatternFormat.timeLine(pattern)),
+                    _ResultLine(
+                      value: BestPatternFormat.subwayInfoLine(
+                        pattern,
+                        activityType,
+                        folder,
+                      ),
+                    ),
+                    if (pattern.stationBreakdown.isNotEmpty)
+                      _ResultLine(
+                        value: BestPatternFormat.stationLine(pattern),
+                      ),
+                  ],
                 ],
               ),
             ),

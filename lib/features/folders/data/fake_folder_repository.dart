@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../../activity_types/activity_type.dart';
 import '../domain/folder.dart';
 import 'folder_repository.dart';
 
@@ -47,12 +48,16 @@ class FakeFolderRepository implements FolderRepository {
   Future<Folder> createFolder({
     required String name,
     required String activityTypeId,
+    List<ActivityFieldSchema>? customFieldSchema,
+    String? resultLabel,
   }) async {
     final folder = Folder(
       id: 'local-${DateTime.now().microsecondsSinceEpoch}',
       name: name,
       activityTypeId: activityTypeId,
       createdAt: DateTime.now(),
+      customFieldSchema: customFieldSchema,
+      resultLabel: resultLabel,
     );
     _folders.add(folder);
     _emit();

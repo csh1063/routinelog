@@ -21,14 +21,38 @@ class AppTheme {
     // 가까운 절제된 인상).
     final baseTextTheme = GoogleFonts.interTextTheme();
     final textTheme = baseTextTheme.copyWith(
-      displayLarge: GoogleFonts.inter(textStyle: baseTextTheme.displayLarge, fontWeight: FontWeight.w700),
-      displayMedium: GoogleFonts.inter(textStyle: baseTextTheme.displayMedium, fontWeight: FontWeight.w700),
-      displaySmall: GoogleFonts.inter(textStyle: baseTextTheme.displaySmall, fontWeight: FontWeight.w700),
-      headlineLarge: GoogleFonts.inter(textStyle: baseTextTheme.headlineLarge, fontWeight: FontWeight.w700),
-      headlineMedium: GoogleFonts.inter(textStyle: baseTextTheme.headlineMedium, fontWeight: FontWeight.w600),
-      headlineSmall: GoogleFonts.inter(textStyle: baseTextTheme.headlineSmall, fontWeight: FontWeight.w600),
-      titleLarge: GoogleFonts.inter(textStyle: baseTextTheme.titleLarge, fontWeight: FontWeight.w600),
-      titleMedium: GoogleFonts.inter(textStyle: baseTextTheme.titleMedium, fontWeight: FontWeight.w600),
+      displayLarge: GoogleFonts.inter(
+        textStyle: baseTextTheme.displayLarge,
+        fontWeight: FontWeight.w700,
+      ),
+      displayMedium: GoogleFonts.inter(
+        textStyle: baseTextTheme.displayMedium,
+        fontWeight: FontWeight.w700,
+      ),
+      displaySmall: GoogleFonts.inter(
+        textStyle: baseTextTheme.displaySmall,
+        fontWeight: FontWeight.w700,
+      ),
+      headlineLarge: GoogleFonts.inter(
+        textStyle: baseTextTheme.headlineLarge,
+        fontWeight: FontWeight.w700,
+      ),
+      headlineMedium: GoogleFonts.inter(
+        textStyle: baseTextTheme.headlineMedium,
+        fontWeight: FontWeight.w600,
+      ),
+      headlineSmall: GoogleFonts.inter(
+        textStyle: baseTextTheme.headlineSmall,
+        fontWeight: FontWeight.w600,
+      ),
+      titleLarge: GoogleFonts.inter(
+        textStyle: baseTextTheme.titleLarge,
+        fontWeight: FontWeight.w600,
+      ),
+      titleMedium: GoogleFonts.inter(
+        textStyle: baseTextTheme.titleMedium,
+        fontWeight: FontWeight.w600,
+      ),
     );
 
     const veryRoundedRadius = 16.0;
@@ -91,7 +115,8 @@ class AppShadows extends ThemeExtension<AppShadows> {
   final List<BoxShadow> card;
 
   @override
-  AppShadows copyWith({List<BoxShadow>? card}) => AppShadows(card: card ?? this.card);
+  AppShadows copyWith({List<BoxShadow>? card}) =>
+      AppShadows(card: card ?? this.card);
 
   @override
   AppShadows lerp(ThemeExtension<AppShadows>? other, double t) => this;

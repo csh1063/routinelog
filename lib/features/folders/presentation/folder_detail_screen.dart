@@ -56,13 +56,16 @@ class FolderDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final folder = ref.watch(folderByIdProvider(folderId));
-    final activityType = ref.watch(activityTypeByIdProvider(folder.activityTypeId));
+    final activityType = ref.watch(
+      activityTypeByIdProvider(folder.activityTypeId),
+    );
     final result = ref.watch(statsResultProvider(folderId));
     final filter = ref.watch(statsFilterControllerProvider(folderId));
     final topPatterns = ref.watch(
       topBestPatternsProvider(folderId, dayOfWeek: filter.dayOfWeek),
     );
-    final records = ref.watch(activityRecordsStreamProvider(folderId)).value ?? const [];
+    final records =
+        ref.watch(activityRecordsStreamProvider(folderId)).value ?? const [];
     final recentRecords = records.take(_recentRecordCount).toList();
 
     return Scaffold(
@@ -91,26 +94,43 @@ class FolderDetailScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // "베스트"는 상세 화면의 요일/시간대 필터를 따라가지 않고, 폴더 리스트 카드와
-          // 마찬가지로 항상 "오늘 요일" 데이터로 고정한다 — 실제로 퇴근길에 참고할 땐
-          // 오늘 무슨 요일인지가 중요하지, 필터로 이것저것 골라보는 화면이 아니기 때문.
+          // "베스트"는 상세 화면의 요일/시간대 필터를 따라가지 않는다. 지하철처럼
+          // "오늘 요일" 데이터로 고정하는 게 자연스러운 활동 유형은 폴더 리스트 카드와
+          // 마찬가지로 오늘 요일로 좁히고, "웨이팅"처럼 rankAcrossAllWeekdays인
+          // 유형은 요일 자체가 조합 조건이 되므로 필터링하지 않고 전체 기록에서
+          // 가장 좋은 요일+시간대를 찾는다. "나만의 공식"처럼 weekdayMatters가
+          // false인 유형은 요일을 아예 무관한 것으로 보고 항상 전체 기록으로 계산한다.
           TopRecommendationCard(
             folderId: folderId,
             activityType: activityType,
-            dayOfWeek: DateTime.now().weekday,
+            folder: folder,
+            dayOfWeek:
+                activityType.weekdayMatters &&
+                    !activityType.rankAcrossAllWeekdays
+                ? DateTime.now().weekday
+                : null,
           ),
           const SizedBox(height: 20),
-          FilterSelector(folderId: folderId),
+          FilterSelector(
+            folderId: folderId,
+            showDayOfWeek: activityType.weekdayMatters,
+          ),
           const SizedBox(height: 16),
           ProbabilityResultCard(result: result),
-          const SizedBox(height: 16),
-          Text('요일별 확률', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 20),
-          WeekdayProbabilityChart(folderId: folderId),
+          if (activityType.weekdayMatters) ...[
+            const SizedBox(height: 16),
+            Text('요일별 확률', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 20),
+            WeekdayProbabilityChart(folderId: folderId),
+          ],
           const SizedBox(height: 24),
           Text('어디서 앉을까', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          BestPatternRankingView(entries: topPatterns, activityType: activityType),
+          BestPatternRankingView(
+            entries: topPatterns,
+            activityType: activityType,
+            folder: folder,
+          ),
           const SizedBox(height: 24),
           StationStatsSection(folderId: folderId),
           const SizedBox(height: 24),
@@ -119,7 +139,8 @@ class FolderDetailScreen extends ConsumerWidget {
             children: [
               Text('최근 기록', style: Theme.of(context).textTheme.titleMedium),
               TextButton(
-                onPressed: () => context.push(RoutePaths.folderRecords(folderId)),
+                onPressed: () =>
+                    context.push(RoutePaths.folderRecords(folderId)),
                 child: const Text('전체보기'),
               ),
             ],
@@ -136,7 +157,9 @@ class FolderDetailScreen extends ConsumerWidget {
                 child: RecordListTile(
                   record: record,
                   activityType: activityType,
-                  onTap: () => context.push(RoutePaths.recordEdit(folderId, record.id)),
+                  folder: folder,
+                  onTap: () =>
+                      context.push(RoutePaths.recordEdit(folderId, record.id)),
                 ),
               ),
         ],

@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ActivityRecord {
 
- String get id; String get activityTypeId; DateTime get timestamp; Map<String, dynamic> get fields;
+ String get id; String get activityTypeId; DateTime get timestamp; Map<String, dynamic> get fields;/// 이 기록에 대한 자유 메모("고찰") — 모든 활동 유형에 공통으로 붙는
+/// 선택적 필드라 [ActivityFieldSchema]가 아니라 여기 직접 둔다.
+ String? get note;
 /// Create a copy of ActivityRecord
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +30,16 @@ $ActivityRecordCopyWith<ActivityRecord> get copyWith => _$ActivityRecordCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ActivityRecord&&(identical(other.id, id) || other.id == id)&&(identical(other.activityTypeId, activityTypeId) || other.activityTypeId == activityTypeId)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&const DeepCollectionEquality().equals(other.fields, fields));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ActivityRecord&&(identical(other.id, id) || other.id == id)&&(identical(other.activityTypeId, activityTypeId) || other.activityTypeId == activityTypeId)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&const DeepCollectionEquality().equals(other.fields, fields)&&(identical(other.note, note) || other.note == note));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,activityTypeId,timestamp,const DeepCollectionEquality().hash(fields));
+int get hashCode => Object.hash(runtimeType,id,activityTypeId,timestamp,const DeepCollectionEquality().hash(fields),note);
 
 @override
 String toString() {
-  return 'ActivityRecord(id: $id, activityTypeId: $activityTypeId, timestamp: $timestamp, fields: $fields)';
+  return 'ActivityRecord(id: $id, activityTypeId: $activityTypeId, timestamp: $timestamp, fields: $fields, note: $note)';
 }
 
 
@@ -48,7 +50,7 @@ abstract mixin class $ActivityRecordCopyWith<$Res>  {
   factory $ActivityRecordCopyWith(ActivityRecord value, $Res Function(ActivityRecord) _then) = _$ActivityRecordCopyWithImpl;
 @useResult
 $Res call({
- String id, String activityTypeId, DateTime timestamp, Map<String, dynamic> fields
+ String id, String activityTypeId, DateTime timestamp, Map<String, dynamic> fields, String? note
 });
 
 
@@ -65,13 +67,14 @@ class _$ActivityRecordCopyWithImpl<$Res>
 
 /// Create a copy of ActivityRecord
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? activityTypeId = null,Object? timestamp = null,Object? fields = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? activityTypeId = null,Object? timestamp = null,Object? fields = null,Object? note = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,activityTypeId: null == activityTypeId ? _self.activityTypeId : activityTypeId // ignore: cast_nullable_to_non_nullable
 as String,timestamp: null == timestamp ? _self.timestamp : timestamp // ignore: cast_nullable_to_non_nullable
 as DateTime,fields: null == fields ? _self.fields : fields // ignore: cast_nullable_to_non_nullable
-as Map<String, dynamic>,
+as Map<String, dynamic>,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -156,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String activityTypeId,  DateTime timestamp,  Map<String, dynamic> fields)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String activityTypeId,  DateTime timestamp,  Map<String, dynamic> fields,  String? note)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ActivityRecord() when $default != null:
-return $default(_that.id,_that.activityTypeId,_that.timestamp,_that.fields);case _:
+return $default(_that.id,_that.activityTypeId,_that.timestamp,_that.fields,_that.note);case _:
   return orElse();
 
 }
@@ -177,10 +180,10 @@ return $default(_that.id,_that.activityTypeId,_that.timestamp,_that.fields);case
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String activityTypeId,  DateTime timestamp,  Map<String, dynamic> fields)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String activityTypeId,  DateTime timestamp,  Map<String, dynamic> fields,  String? note)  $default,) {final _that = this;
 switch (_that) {
 case _ActivityRecord():
-return $default(_that.id,_that.activityTypeId,_that.timestamp,_that.fields);case _:
+return $default(_that.id,_that.activityTypeId,_that.timestamp,_that.fields,_that.note);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -197,10 +200,10 @@ return $default(_that.id,_that.activityTypeId,_that.timestamp,_that.fields);case
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String activityTypeId,  DateTime timestamp,  Map<String, dynamic> fields)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String activityTypeId,  DateTime timestamp,  Map<String, dynamic> fields,  String? note)?  $default,) {final _that = this;
 switch (_that) {
 case _ActivityRecord() when $default != null:
-return $default(_that.id,_that.activityTypeId,_that.timestamp,_that.fields);case _:
+return $default(_that.id,_that.activityTypeId,_that.timestamp,_that.fields,_that.note);case _:
   return null;
 
 }
@@ -212,7 +215,7 @@ return $default(_that.id,_that.activityTypeId,_that.timestamp,_that.fields);case
 @JsonSerializable()
 
 class _ActivityRecord implements ActivityRecord {
-  const _ActivityRecord({required this.id, required this.activityTypeId, required this.timestamp, required final  Map<String, dynamic> fields}): _fields = fields;
+  const _ActivityRecord({required this.id, required this.activityTypeId, required this.timestamp, required final  Map<String, dynamic> fields, this.note}): _fields = fields;
   factory _ActivityRecord.fromJson(Map<String, dynamic> json) => _$ActivityRecordFromJson(json);
 
 @override final  String id;
@@ -225,6 +228,9 @@ class _ActivityRecord implements ActivityRecord {
   return EqualUnmodifiableMapView(_fields);
 }
 
+/// 이 기록에 대한 자유 메모("고찰") — 모든 활동 유형에 공통으로 붙는
+/// 선택적 필드라 [ActivityFieldSchema]가 아니라 여기 직접 둔다.
+@override final  String? note;
 
 /// Create a copy of ActivityRecord
 /// with the given fields replaced by the non-null parameter values.
@@ -239,16 +245,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ActivityRecord&&(identical(other.id, id) || other.id == id)&&(identical(other.activityTypeId, activityTypeId) || other.activityTypeId == activityTypeId)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&const DeepCollectionEquality().equals(other._fields, _fields));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ActivityRecord&&(identical(other.id, id) || other.id == id)&&(identical(other.activityTypeId, activityTypeId) || other.activityTypeId == activityTypeId)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&const DeepCollectionEquality().equals(other._fields, _fields)&&(identical(other.note, note) || other.note == note));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,activityTypeId,timestamp,const DeepCollectionEquality().hash(_fields));
+int get hashCode => Object.hash(runtimeType,id,activityTypeId,timestamp,const DeepCollectionEquality().hash(_fields),note);
 
 @override
 String toString() {
-  return 'ActivityRecord(id: $id, activityTypeId: $activityTypeId, timestamp: $timestamp, fields: $fields)';
+  return 'ActivityRecord(id: $id, activityTypeId: $activityTypeId, timestamp: $timestamp, fields: $fields, note: $note)';
 }
 
 
@@ -259,7 +265,7 @@ abstract mixin class _$ActivityRecordCopyWith<$Res> implements $ActivityRecordCo
   factory _$ActivityRecordCopyWith(_ActivityRecord value, $Res Function(_ActivityRecord) _then) = __$ActivityRecordCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String activityTypeId, DateTime timestamp, Map<String, dynamic> fields
+ String id, String activityTypeId, DateTime timestamp, Map<String, dynamic> fields, String? note
 });
 
 
@@ -276,13 +282,14 @@ class __$ActivityRecordCopyWithImpl<$Res>
 
 /// Create a copy of ActivityRecord
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? activityTypeId = null,Object? timestamp = null,Object? fields = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? activityTypeId = null,Object? timestamp = null,Object? fields = null,Object? note = freezed,}) {
   return _then(_ActivityRecord(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,activityTypeId: null == activityTypeId ? _self.activityTypeId : activityTypeId // ignore: cast_nullable_to_non_nullable
 as String,timestamp: null == timestamp ? _self.timestamp : timestamp // ignore: cast_nullable_to_non_nullable
 as DateTime,fields: null == fields ? _self._fields : fields // ignore: cast_nullable_to_non_nullable
-as Map<String, dynamic>,
+as Map<String, dynamic>,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

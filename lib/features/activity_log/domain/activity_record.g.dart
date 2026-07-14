@@ -12,6 +12,7 @@ _ActivityRecord _$ActivityRecordFromJson(Map<String, dynamic> json) =>
       activityTypeId: json['activityTypeId'] as String,
       timestamp: DateTime.parse(json['timestamp'] as String),
       fields: json['fields'] as Map<String, dynamic>,
+      note: json['note'] as String?,
     );
 
 Map<String, dynamic> _$ActivityRecordToJson(_ActivityRecord instance) =>
@@ -20,4 +21,5 @@ Map<String, dynamic> _$ActivityRecordToJson(_ActivityRecord instance) =>
       'activityTypeId': instance.activityTypeId,
       'timestamp': instance.timestamp.toIso8601String(),
       'fields': instance.fields,
+      'note': instance.note,
     };

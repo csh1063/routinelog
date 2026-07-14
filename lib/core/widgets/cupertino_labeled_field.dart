@@ -18,6 +18,7 @@ class CupertinoLabeledField extends StatefulWidget {
     this.autofocus = false,
     this.focusNode,
     this.placeholder,
+    this.maxLines = 1,
   }) : assert(
          initialValue == null || controller == null,
          'initialValue와 controller 중 하나만 넘겨주세요',
@@ -38,6 +39,7 @@ class CupertinoLabeledField extends StatefulWidget {
   /// 줘서 키보드가 화면 전환과 동시에 올라와 움직임이 어색해질 수 있다.
   final FocusNode? focusNode;
   final String? placeholder;
+  final int maxLines;
 
   @override
   State<CupertinoLabeledField> createState() => _CupertinoLabeledFieldState();
@@ -79,6 +81,7 @@ class _CupertinoLabeledFieldState extends State<CupertinoLabeledField> {
             padding: const EdgeInsets.symmetric(vertical: 2),
             autofocus: widget.autofocus,
             placeholder: widget.placeholder,
+            maxLines: widget.maxLines,
             style: Theme.of(context).textTheme.bodyLarge,
             onChanged: widget.onChanged,
             onSubmitted: widget.onSubmitted,

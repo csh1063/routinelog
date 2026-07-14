@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../activity_types/activity_type_registry.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/day_of_week.dart';
+import '../../../core/widgets/cupertino_labeled_field.dart';
 import '../../../core/widgets/top_banner.dart';
 import '../../folders/application/folder_providers.dart';
 import '../application/log_entry_form_controller.dart';
@@ -29,39 +30,50 @@ class LogEntryFormScreen extends ConsumerWidget {
     var selected = initialDateTime;
     return showCupertinoModalPopup<DateTime>(
       context: context,
-      builder: (context) => Container(
-        height: 300,
-        decoration: BoxDecoration(
-          color: CupertinoColors.systemBackground.resolveFrom(context),
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: CupertinoButton(
-                    onPressed: () => Navigator.of(context).pop(selected),
-                    child: const Text('완료'),
+      // Material 조상이 없으면 "완료" 버튼의 Text가 "Material에 넣으라"는 디버그
+      // 폴백 스타일(빨간 글씨 + 밑줄)로 렌더진다 — 이 시트는 Scaffold 밖
+      // (showCupertinoModalPopup)에 떠 있어서 명시적으로 감싸줘야 한다.
+      builder: (context) => Material(
+        type: MaterialType.transparency,
+        child: Container(
+          height: 300,
+          decoration: BoxDecoration(
+            color: CupertinoColors.systemBackground.resolveFrom(context),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: CupertinoButton(
+                      onPressed: () => Navigator.of(context).pop(selected),
+                      child: const Text('완료'),
+                    ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: CupertinoDatePicker(
-                  mode: mode,
-                  initialDateTime: initialDateTime,
-                  maximumDate: mode == CupertinoDatePickerMode.date ? DateTime.now() : null,
-                  minimumDate: mode == CupertinoDatePickerMode.date
-                      ? DateTime.now().subtract(const Duration(days: 365))
-                      : null,
-                  onDateTimeChanged: (value) => selected = value,
+                Expanded(
+                  child: CupertinoDatePicker(
+                    mode: mode,
+                    initialDateTime: initialDateTime,
+                    maximumDate: mode == CupertinoDatePickerMode.date
+                        ? DateTime.now()
+                        : null,
+                    minimumDate: mode == CupertinoDatePickerMode.date
+                        ? DateTime.now().subtract(const Duration(days: 365))
+                        : null,
+                    onDateTimeChanged: (value) => selected = value,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -82,7 +94,13 @@ class LogEntryFormScreen extends ConsumerWidget {
     if (picked == null) return;
 
     controller.setTimestamp(
-      DateTime(current.year, current.month, current.day, picked.hour, picked.minute),
+      DateTime(
+        current.year,
+        current.month,
+        current.day,
+        picked.hour,
+        picked.minute,
+      ),
     );
   }
 
@@ -100,13 +118,21 @@ class LogEntryFormScreen extends ConsumerWidget {
     if (picked == null) return;
 
     controller.setTimestamp(
-      DateTime(picked.year, picked.month, picked.day, current.hour, current.minute),
+      DateTime(
+        picked.year,
+        picked.month,
+        picked.day,
+        current.hour,
+        current.minute,
+      ),
     );
   }
 
   Future<void> _submit(BuildContext context, WidgetRef ref) async {
     await ref
-        .read(logEntryFormControllerProvider(folderId, recordId: recordId).notifier)
+        .read(
+          logEntryFormControllerProvider(folderId, recordId: recordId).notifier,
+        )
         .submit();
     if (context.mounted) Navigator.of(context).pop();
   }
@@ -114,13 +140,18 @@ class LogEntryFormScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final folder = ref.watch(folderByIdProvider(folderId));
-    final activityType = ref.watch(activityTypeByIdProvider(folder.activityTypeId));
-    final formState = ref.watch(logEntryFormControllerProvider(folderId, recordId: recordId));
+    final activityType = ref.watch(
+      activityTypeByIdProvider(folder.activityTypeId),
+    );
+    final formState = ref.watch(
+      logEntryFormControllerProvider(folderId, recordId: recordId),
+    );
     final controller = ref.read(
       logEntryFormControllerProvider(folderId, recordId: recordId).notifier,
     );
 
-    final shouldShowPrefillNotice = !_isEditing && controller.consumePrefillNotice();
+    final shouldShowPrefillNotice =
+        !_isEditing && controller.consumePrefillNotice();
     if (shouldShowPrefillNotice) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted) return;
@@ -130,7 +161,9 @@ class LogEntryFormScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEditing ? '${folder.name} 기록 수정' : '${folder.name} 기록 추가'),
+        title: Text(
+          _isEditing ? '${folder.name} 기록 수정' : '${folder.name} 기록 추가',
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -141,7 +174,7 @@ class LogEntryFormScreen extends ConsumerWidget {
             onTapDate: () => _pickDate(context, ref),
           ),
           const SizedBox(height: 20),
-          for (final schema in activityType.fieldSchema)
+          for (final schema in activityType.fieldSchema(folder))
             if (!schema.visibleOnlyWhenOutcomeTrue ||
                 formState[activityType.outcomeFieldKey] == true)
               DynamicFieldInput(
@@ -152,6 +185,14 @@ class LogEntryFormScreen extends ConsumerWidget {
                     : formState[schema.optionsDependOnFieldKey],
                 onChanged: (value) => controller.setField(schema.key, value),
               ),
+          const SizedBox(height: 20),
+          CupertinoLabeledField(
+            label: '메모',
+            initialValue: controller.note,
+            placeholder: '이번 기록에 대해 남기고 싶은 생각이 있으면 적어보세요',
+            maxLines: 4,
+            onChanged: controller.setNote,
+          ),
           const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
@@ -214,7 +255,11 @@ class _TimestampCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Icon(CupertinoIcons.chevron_down, size: 18, color: Colors.black45),
+                    const Icon(
+                      CupertinoIcons.chevron_down,
+                      size: 18,
+                      color: Colors.black45,
+                    ),
                   ],
                 ),
               ),
@@ -228,14 +273,18 @@ class _TimestampCard extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(CupertinoIcons.calendar, size: 14, color: Colors.black45),
+                    const Icon(
+                      CupertinoIcons.calendar,
+                      size: 14,
+                      color: Colors.black45,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       '${DateFormat('yyyy-MM-dd').format(timestamp)} '
                       '(${weekdayLabel(dayOfWeekOf(timestamp))})',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.black54,
-                      ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: Colors.black54),
                     ),
                   ],
                 ),

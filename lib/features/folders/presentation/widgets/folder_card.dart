@@ -18,10 +18,19 @@ class FolderCard extends ConsumerWidget {
   final Folder folder;
   final VoidCallback onTap;
 
-  /// "화 18:00 수인분당선 3-1 30%"처럼, 오늘 요일 기준 베스트 조합을 한 줄로 요약한다.
+  /// "화 18:00 수인분당선 3-1 30%"처럼 베스트 조합을 한 줄로 요약한다. 지하철처럼
+  /// "오늘 요일" 기준이 자연스러운 유형만 오늘 요일을 붙이고, "웨이팅"처럼 전체 요일 중
+  /// 가장 좋은 요일을 찾는 유형은 그 결과가 실제로 가리키는 요일을, "나만의 공식"처럼
+  /// 요일이 무관한 유형은 요일을 아예 붙이지 않는다.
   String _summaryLine(ActivityType activityType, BestPattern? pattern) {
+    final showsTodayWeekday =
+        activityType.weekdayMatters && !activityType.rankAcrossAllWeekdays;
     final today = DateTime.now().weekday;
-    if (pattern == null) return '아직 ${weekdayLabel(today)}요일 기록이 없어요';
+    if (pattern == null) {
+      return showsTodayWeekday
+          ? '아직 ${weekdayLabel(today)}요일 기록이 없어요'
+          : '아직 기록이 없어요';
+    }
 
     final startMinute = pattern.conditions[timeBucketDimensionKey] as int?;
     final timeLabel = startMinute == null
@@ -32,8 +41,14 @@ class FolderCard extends ConsumerWidget {
     final hasCarDoor =
         pattern.conditions.containsKey('carNumber') &&
         pattern.conditions.containsKey('doorNumber');
-    final parts = <String>[weekdayLabel(today), if (timeLabel.isNotEmpty) timeLabel];
-    for (final field in activityType.fieldSchema.where((f) => !f.isOutcomeField)) {
+    final bestWeekday = pattern.conditions[dayOfWeekDimensionKey] as int?;
+    final parts = <String>[
+      if (showsTodayWeekday) weekdayLabel(today),
+      if (!showsTodayWeekday && bestWeekday != null) weekdayLabel(bestWeekday),
+      if (timeLabel.isNotEmpty) timeLabel,
+    ];
+    for (final field
+        in activityType.fieldSchema(folder).where((f) => !f.isOutcomeField)) {
       // 리스트 한 줄 요약에는 행선지/탑승역은 빼고 간단히 보여준다(탑승역은 "베스트" 카드에서만).
       if (field.key == 'direction' || field.key == 'boardingStation') continue;
       if (!pattern.conditions.containsKey(field.key)) continue;
@@ -54,11 +69,21 @@ class FolderCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final activityType = ref.watch(activityTypeByIdProvider(folder.activityTypeId));
-    final pattern = ref.watch(
-      bestPatternResultProvider(folder.id, dayOfWeek: DateTime.now().weekday),
+    final activityType = ref.watch(
+      activityTypeByIdProvider(folder.activityTypeId),
     );
-    final (background, accent) = AppColors.colorForCategory(folder.id);
+    final pattern = ref.watch(
+      bestPatternResultProvider(
+        folder.id,
+        dayOfWeek:
+            activityType.weekdayMatters && !activityType.rankAcrossAllWeekdays
+            ? DateTime.now().weekday
+            : null,
+      ),
+    );
+    final (background, accent) = AppColors.colorForCategory(
+      folder.activityTypeId,
+    );
     final summary = _summaryLine(activityType, pattern);
 
     return Card(
@@ -73,16 +98,37 @@ class FolderCard extends ConsumerWidget {
               CircleAvatar(
                 radius: 22,
                 backgroundColor: accent,
-                child: const Icon(CupertinoIcons.folder_fill, color: Colors.white, size: 18),
+                child: const Icon(
+                  CupertinoIcons.folder_fill,
+                  color: Colors.white,
+                  size: 18,
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      folder.name,
-                      style: Theme.of(context).textTheme.titleLarge,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(
+                          folder.name,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            '· ${activityType.displayName}',
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(
+                                  color: Colors.black.withValues(alpha: 0.45),
+                                ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 3),
                     Text(
@@ -95,7 +141,11 @@ class FolderCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              Icon(CupertinoIcons.chevron_forward, color: Colors.black.withValues(alpha: 0.3), size: 18),
+              Icon(
+                CupertinoIcons.chevron_forward,
+                color: Colors.black.withValues(alpha: 0.3),
+                size: 18,
+              ),
             ],
           ),
         ),

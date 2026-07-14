@@ -29,7 +29,10 @@ class RoutineLogApp extends ConsumerWidget {
         data: CupertinoThemeData(
           primaryColor: AppColors.lavenderAccent,
           textTheme: CupertinoTextThemeData(
-            textStyle: GoogleFonts.inter(fontSize: 16, color: CupertinoColors.label),
+            textStyle: GoogleFonts.inter(
+              fontSize: 16,
+              color: CupertinoColors.label,
+            ),
             actionTextStyle: GoogleFonts.inter(
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -40,15 +43,27 @@ class RoutineLogApp extends ConsumerWidget {
               fontWeight: FontWeight.w600,
               color: CupertinoColors.label,
             ),
-            navActionTextStyle: GoogleFonts.inter(fontSize: 16, color: AppColors.lavenderAccent),
+            navActionTextStyle: GoogleFonts.inter(
+              fontSize: 16,
+              color: AppColors.lavenderAccent,
+            ),
             navLargeTitleTextStyle: GoogleFonts.inter(
               fontSize: 30,
               fontWeight: FontWeight.w700,
               color: CupertinoColors.label,
             ),
-            pickerTextStyle: GoogleFonts.inter(fontSize: 18, color: CupertinoColors.label),
-            dateTimePickerTextStyle: GoogleFonts.inter(fontSize: 18, color: CupertinoColors.label),
-            tabLabelTextStyle: GoogleFonts.inter(fontSize: 11, color: CupertinoColors.label),
+            pickerTextStyle: GoogleFonts.inter(
+              fontSize: 18,
+              color: CupertinoColors.label,
+            ),
+            dateTimePickerTextStyle: GoogleFonts.inter(
+              fontSize: 18,
+              color: CupertinoColors.label,
+            ),
+            tabLabelTextStyle: GoogleFonts.inter(
+              fontSize: 11,
+              color: CupertinoColors.label,
+            ),
           ),
         ),
         child: child!,

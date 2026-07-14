@@ -45,6 +45,7 @@ class SqliteActivityRecordRepository implements ActivityRecordRepository {
     activityTypeId: row['activity_type_id'] as String,
     timestamp: DateTime.fromMillisecondsSinceEpoch(row['timestamp'] as int),
     fields: jsonDecode(row['fields'] as String) as Map<String, dynamic>,
+    note: row['note'] as String?,
   );
 
   Map<String, Object?> _toRow(ActivityRecord record) => {
@@ -53,6 +54,7 @@ class SqliteActivityRecordRepository implements ActivityRecordRepository {
     'activity_type_id': record.activityTypeId,
     'timestamp': record.timestamp.millisecondsSinceEpoch,
     'fields': jsonEncode(record.fields),
+    'note': record.note,
   };
 
   List<ActivityRecord> _records() => _cache[folderId] ?? const [];

@@ -24,10 +24,7 @@ const Map<String, List<FieldOption>> subwayDirectionsByLine = {
     FieldOption('신도림행', '신도림행(지선)'),
     FieldOption('까치산행', '까치산행(지선)'),
   ],
-  '3호선': [
-    FieldOption('대화행', '대화행'),
-    FieldOption('오금행', '오금행'),
-  ],
+  '3호선': [FieldOption('대화행', '대화행'), FieldOption('오금행', '오금행')],
   '4호선': [
     FieldOption('당고개행', '당고개행'),
     FieldOption('진접행', '진접행'),
@@ -40,18 +37,9 @@ const Map<String, List<FieldOption>> subwayDirectionsByLine = {
     FieldOption('하남검단산행', '하남검단산행'),
     FieldOption('마천행', '마천행'),
   ],
-  '6호선': [
-    FieldOption('응암행', '응암행'),
-    FieldOption('봉화산행', '봉화산행'),
-  ],
-  '7호선': [
-    FieldOption('장암행', '장암행'),
-    FieldOption('석남행', '석남행'),
-  ],
-  '8호선': [
-    FieldOption('암사행', '암사행'),
-    FieldOption('모란행', '모란행'),
-  ],
+  '6호선': [FieldOption('응암행', '응암행'), FieldOption('봉화산행', '봉화산행')],
+  '7호선': [FieldOption('장암행', '장암행'), FieldOption('석남행', '석남행')],
+  '8호선': [FieldOption('암사행', '암사행'), FieldOption('모란행', '모란행')],
   '9호선': [
     FieldOption('개화행', '개화행'),
     FieldOption('중앙보훈병원행', '중앙보훈병원행'),
@@ -63,10 +51,7 @@ const Map<String, List<FieldOption>> subwayDirectionsByLine = {
     FieldOption('용문행', '용문행'),
     FieldOption('지평행', '지평행'),
   ],
-  '공항철도': [
-    FieldOption('서울역행', '서울역행'),
-    FieldOption('인천공항2터미널행', '인천공항2터미널행'),
-  ],
+  '공항철도': [FieldOption('서울역행', '서울역행'), FieldOption('인천공항2터미널행', '인천공항2터미널행')],
   '신분당선': [
     FieldOption('강남행', '강남행'),
     FieldOption('신사행', '신사행'),

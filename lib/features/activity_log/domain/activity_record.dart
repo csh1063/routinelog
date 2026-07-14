@@ -15,6 +15,10 @@ abstract class ActivityRecord with _$ActivityRecord {
     required String activityTypeId,
     required DateTime timestamp,
     required Map<String, dynamic> fields,
+
+    /// 이 기록에 대한 자유 메모("고찰") — 모든 활동 유형에 공통으로 붙는
+    /// 선택적 필드라 [ActivityFieldSchema]가 아니라 여기 직접 둔다.
+    String? note,
   }) = _ActivityRecord;
 
   factory ActivityRecord.fromJson(Map<String, dynamic> json) =>

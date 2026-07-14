@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../features/folders/domain/folder.dart';
+
 /// 하나의 기록 필드가 어떤 입력 UI로 그려져야 하는지를 나타낸다.
 enum FieldType {
   /// 자유 텍스트
@@ -23,6 +25,11 @@ class FieldOption {
 
   final String value;
   final String label;
+
+  Map<String, dynamic> toJson() => {'value': value, 'label': label};
+
+  factory FieldOption.fromJson(Map<String, dynamic> json) =>
+      FieldOption(json['value'] as String, json['label'] as String);
 }
 
 /// 활동 유형(ActivityType)이 갖는 필드 하나의 정의.
@@ -44,6 +51,11 @@ class ActivityFieldSchema {
     this.includeInBestPattern = true,
     this.optionsDependOnFieldKey,
     this.optionsByDependencyValue,
+    this.preferTextInput = false,
+    this.copyValueFromFieldKey,
+    this.stepSize,
+    this.largeStepThreshold,
+    this.largeStepSize,
   });
 
   /// [ActivityRecord.fields] 맵에서 이 필드를 찾을 때 쓰는 키.
@@ -89,6 +101,60 @@ class ActivityFieldSchema {
   /// [optionsDependOnFieldKey] 필드의 현재 값 → 이 필드에서 보여줄 선택지.
   /// [optionsDependOnFieldKey]가 설정돼 있으면 [options] 대신 이 맵을 사용한다.
   final Map<String, List<FieldOption>>? optionsByDependencyValue;
+
+  /// [FieldType.integer]/[FieldType.decimal]에서 +/- 스테퍼 대신 숫자를 직접
+  /// 타이핑하는 입력칸으로 그릴지 여부. 대기 시간처럼 범위가 넓어 스테퍼로 누르기
+  /// 번거로운 필드에 쓴다.
+  final bool preferTextInput;
+
+  /// [visibleOnlyWhenOutcomeTrue]인 필드가 결과값이 true로 바뀌어 처음 드러나는
+  /// 순간, 이 key가 가리키는 다른 필드의 현재 값을 시작값으로 채워 넣는다.
+  /// 예: "예상 대기시간"을 미리 적어뒀으면 "실제 대기시간"이 그 값으로 시작한다.
+  final String? copyValueFromFieldKey;
+
+  /// [FieldType.integer]/[FieldType.decimal] 스테퍼가 한 번 누를 때 늘고 주는 값.
+  /// 지정하지 않으면 정수는 1, 실수는 0.1을 쓴다.
+  final num? stepSize;
+
+  /// 현재 값이 이 값 이상(증가 시)/초과(감소 시)면 [stepSize] 대신 [largeStepSize]로
+  /// 늘고 준다 — 예: 60분까지는 10분 단위, 60분부터는 30분 단위로. 둘 다 지정했을
+  /// 때만 동작한다.
+  final num? largeStepThreshold;
+  final num? largeStepSize;
+
+  /// "연구" 활동 유형처럼 사용자가 직접 정의한 스키마를 DB에 저장할 때 쓴다.
+  /// [optionsDependOnFieldKey]/[optionsByDependencyValue]/[visibleOnlyWhenOutcomeTrue]는
+  /// 사용자 정의 스키마에서는 쓰이지 않아 직렬화하지 않는다.
+  Map<String, dynamic> toJson() => {
+    'key': key,
+    'label': label,
+    'type': type.name,
+    'options': options.map((o) => o.toJson()).toList(),
+    'allowCustomValue': allowCustomValue,
+    'min': min,
+    'max': max,
+    'isOutcomeField': isOutcomeField,
+    'includeInRanking': includeInRanking,
+    'includeInBestPattern': includeInBestPattern,
+    'preferTextInput': preferTextInput,
+  };
+
+  factory ActivityFieldSchema.fromJson(Map<String, dynamic> json) =>
+      ActivityFieldSchema(
+        key: json['key'] as String,
+        label: json['label'] as String,
+        type: FieldType.values.byName(json['type'] as String),
+        options: (json['options'] as List<dynamic>? ?? const [])
+            .map((o) => FieldOption.fromJson(o as Map<String, dynamic>))
+            .toList(),
+        allowCustomValue: json['allowCustomValue'] as bool? ?? false,
+        min: json['min'] as num?,
+        max: json['max'] as num?,
+        isOutcomeField: json['isOutcomeField'] as bool? ?? false,
+        includeInRanking: json['includeInRanking'] as bool? ?? true,
+        includeInBestPattern: json['includeInBestPattern'] as bool? ?? true,
+        preferTextInput: json['preferTextInput'] as bool? ?? false,
+      );
 }
 
 /// 하나의 반복 행동(예: 지하철 통근)을 앱에 등록하기 위한 플러그인 정의.
@@ -104,11 +170,25 @@ abstract class ActivityType {
   IconData get icon;
 
   /// 기록 시 입력받는 필드 목록. 요일/시간대는 timestamp에서 파생되므로 여기 포함하지 않는다.
-  List<ActivityFieldSchema> get fieldSchema;
+  /// 대부분의 활동 유형은 [folder]와 무관하게 고정된 스키마를 반환하지만, "연구"처럼
+  /// 폴더마다 사용자가 직접 정의한 스키마를 쓰는 경우엔 [folder]에서 읽어온다.
+  List<ActivityFieldSchema> fieldSchema(Folder folder);
 
-  /// [fieldSchema] 중 결과값으로 쓰이는 필드의 key.
+  /// [fieldSchema]에서 결과값으로 쓰이는 필드의 key.
   String get outcomeFieldKey;
 
   /// 새 기록을 입력할 때 폼에 채워둘 기본값.
-  Map<String, dynamic> get defaultFieldValues;
+  Map<String, dynamic> defaultFieldValues(Folder folder);
+
+  /// true면 "베스트" 계산에서 요일도 조합 조건에 포함시켜, 오늘 요일과 상관없이
+  /// 전체 요일 중 확률이 가장 높은 요일+시간대 조합을 찾는다. "웨이팅"처럼
+  /// "오늘"이 아니라 "언제가 제일 좋은지"가 궁금한 활동 유형에서 켠다 — 지하철처럼
+  /// "오늘 요일" 기준 추천이 자연스러운 경우가 기본값(false)이다.
+  bool get rankAcrossAllWeekdays => false;
+
+  /// false면 상세 화면에서 요일 관련 UI(요일 필터, "요일별 확률" 차트)를 전부
+  /// 숨기고, "베스트" 계산도 오늘 요일로 좁히지 않는다. "나만의 공식"처럼 요일이
+  /// 조건으로서 의미가 없는 활동 유형에서 끈다 — 지하철/웨이팅처럼 요일이 실제
+  /// 조건이 되는 경우가 기본값(true)이다.
+  bool get weekdayMatters => true;
 }

@@ -8,16 +8,16 @@ part of 'activity_record_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// 앱 컨셉/기능이 아직 확정되지 않은 단계라 실제 백엔드 없이 인메모리 구현만 쓴다.
-/// [FakeActivityRecordRepository]는 폴더 id별 static 저장소를 공유하므로 이 프로바이더가
-/// 다시 만들어져도 데이터는 유지된다.
+/// 기기 로컬 SQLite에 저장하는 구현을 쓴다([SqliteActivityRecordRepository]).
+/// 폴더 id별 static 캐시를 공유하므로 이 프로바이더가 다시 만들어져도 데이터는
+/// 유지되고, SQLite 덕분에 앱을 완전히 종료해도 남아있다.
 
 @ProviderFor(activityRecordRepository)
 final activityRecordRepositoryProvider = ActivityRecordRepositoryFamily._();
 
-/// 앱 컨셉/기능이 아직 확정되지 않은 단계라 실제 백엔드 없이 인메모리 구현만 쓴다.
-/// [FakeActivityRecordRepository]는 폴더 id별 static 저장소를 공유하므로 이 프로바이더가
-/// 다시 만들어져도 데이터는 유지된다.
+/// 기기 로컬 SQLite에 저장하는 구현을 쓴다([SqliteActivityRecordRepository]).
+/// 폴더 id별 static 캐시를 공유하므로 이 프로바이더가 다시 만들어져도 데이터는
+/// 유지되고, SQLite 덕분에 앱을 완전히 종료해도 남아있다.
 
 final class ActivityRecordRepositoryProvider
     extends
@@ -27,9 +27,9 @@ final class ActivityRecordRepositoryProvider
           ActivityRecordRepository
         >
     with $Provider<ActivityRecordRepository> {
-  /// 앱 컨셉/기능이 아직 확정되지 않은 단계라 실제 백엔드 없이 인메모리 구현만 쓴다.
-  /// [FakeActivityRecordRepository]는 폴더 id별 static 저장소를 공유하므로 이 프로바이더가
-  /// 다시 만들어져도 데이터는 유지된다.
+  /// 기기 로컬 SQLite에 저장하는 구현을 쓴다([SqliteActivityRecordRepository]).
+  /// 폴더 id별 static 캐시를 공유하므로 이 프로바이더가 다시 만들어져도 데이터는
+  /// 유지되고, SQLite 덕분에 앱을 완전히 종료해도 남아있다.
   ActivityRecordRepositoryProvider._({
     required ActivityRecordRepositoryFamily super.from,
     required String super.argument,
@@ -84,11 +84,11 @@ final class ActivityRecordRepositoryProvider
 }
 
 String _$activityRecordRepositoryHash() =>
-    r'6512c472e2aaf26b3bc300a631004bb218794f8d';
+    r'ddfaf4ea297057cd38a329500392338b30f9a1f2';
 
-/// 앱 컨셉/기능이 아직 확정되지 않은 단계라 실제 백엔드 없이 인메모리 구현만 쓴다.
-/// [FakeActivityRecordRepository]는 폴더 id별 static 저장소를 공유하므로 이 프로바이더가
-/// 다시 만들어져도 데이터는 유지된다.
+/// 기기 로컬 SQLite에 저장하는 구현을 쓴다([SqliteActivityRecordRepository]).
+/// 폴더 id별 static 캐시를 공유하므로 이 프로바이더가 다시 만들어져도 데이터는
+/// 유지되고, SQLite 덕분에 앱을 완전히 종료해도 남아있다.
 
 final class ActivityRecordRepositoryFamily extends $Family
     with $FunctionalFamilyOverride<ActivityRecordRepository, String> {
@@ -101,9 +101,9 @@ final class ActivityRecordRepositoryFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// 앱 컨셉/기능이 아직 확정되지 않은 단계라 실제 백엔드 없이 인메모리 구현만 쓴다.
-  /// [FakeActivityRecordRepository]는 폴더 id별 static 저장소를 공유하므로 이 프로바이더가
-  /// 다시 만들어져도 데이터는 유지된다.
+  /// 기기 로컬 SQLite에 저장하는 구현을 쓴다([SqliteActivityRecordRepository]).
+  /// 폴더 id별 static 캐시를 공유하므로 이 프로바이더가 다시 만들어져도 데이터는
+  /// 유지되고, SQLite 덕분에 앱을 완전히 종료해도 남아있다.
 
   ActivityRecordRepositoryProvider call(String folderId) =>
       ActivityRecordRepositoryProvider._(argument: folderId, from: this);

@@ -26,7 +26,9 @@ class ProbabilityResultCard extends StatelessWidget {
     final percentLabel = '${(probability * 100).toStringAsFixed(0)}%';
     final isLowSample = result.matchedCount < _lowSampleSizeThreshold;
     final cardColor = probability >= 0.5 ? AppColors.mint : AppColors.pink;
-    final accentColor = probability >= 0.5 ? AppColors.mintAccent : AppColors.pinkAccent;
+    final accentColor = probability >= 0.5
+        ? AppColors.mintAccent
+        : AppColors.pinkAccent;
 
     return Card(
       color: cardColor,
@@ -48,7 +50,10 @@ class ProbabilityResultCard extends StatelessWidget {
             if (isLowSample) ...[
               const SizedBox(height: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),

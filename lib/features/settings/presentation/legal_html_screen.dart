@@ -6,7 +6,11 @@ import 'package:flutter_html/flutter_html.dart';
 /// 같은 HTML 파일이 웹에 그대로 올라가도 단독 페이지로 동작하도록, 여기서는 그 파일을
 /// 파싱해서 보여주기만 하고 내용을 앱 전용으로 다시 쓰지 않는다.
 class LegalHtmlScreen extends StatelessWidget {
-  const LegalHtmlScreen({super.key, required this.title, required this.assetPath});
+  const LegalHtmlScreen({
+    super.key,
+    required this.title,
+    required this.assetPath,
+  });
 
   final String title;
   final String assetPath;

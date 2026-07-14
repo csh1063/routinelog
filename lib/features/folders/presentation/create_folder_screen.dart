@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../activity_types/activity_type.dart';
 import '../../../activity_types/activity_type_registry.dart';
+import '../../../activity_types/research/research_activity_type.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/widgets/cupertino_labeled_field.dart';
 import '../application/folder_providers.dart';
+import 'widgets/research_condition_editor.dart';
 
 /// 폴더 이름과 활동 유형을 입력받아 생성한다. 등록된 활동 유형이 하나뿐이면 선택
 /// UI 없이 잠긴 카드로만 보여주고, 두 개 이상이면 탭해서 고를 수 있다.
@@ -25,9 +27,16 @@ class CreateFolderScreen extends ConsumerStatefulWidget {
 class _CreateFolderScreenState extends ConsumerState<CreateFolderScreen> {
   final _controller = TextEditingController();
   final _nameFocusNode = FocusNode();
+  final _resultLabelController = TextEditingController();
   bool _submitting = false;
   String? _activityTypeId;
   bool _focusScheduled = false;
+
+  /// "연구" 활동 유형일 때 사용자가 폴더 생성 화면에서 직접 정의한 조건들.
+  final List<ActivityFieldSchema> _researchConditions = [];
+
+  bool get _isResearchType =>
+      _activityTypeId == const ResearchActivityType().id;
 
   @override
   void initState() {
@@ -59,16 +68,48 @@ class _CreateFolderScreenState extends ConsumerState<CreateFolderScreen> {
   Future<void> _submit() async {
     final name = _controller.text.trim();
     if (name.isEmpty) return;
+    if (_isResearchType &&
+        (_researchConditions.isEmpty ||
+            _resultLabelController.text.trim().isEmpty)) {
+      return;
+    }
 
     setState(() => _submitting = true);
     final folder = await ref
         .read(folderRepositoryProvider)
-        .createFolder(name: name, activityTypeId: _activityTypeId!);
+        .createFolder(
+          name: name,
+          activityTypeId: _activityTypeId!,
+          customFieldSchema: _isResearchType ? _researchConditions : null,
+          resultLabel: _isResearchType
+              ? _resultLabelController.text.trim()
+              : null,
+        );
     if (!mounted) return;
     if (widget.startRecordAfterCreate) {
       context.pushReplacement(RoutePaths.logEntry(folder.id));
     } else {
       Navigator.of(context).pop();
+    }
+  }
+
+  Future<void> _addResearchCondition() async {
+    final schema = await ResearchConditionEditor.show(context);
+    if (schema == null) return;
+    setState(() => _researchConditions.add(schema));
+  }
+
+  String _conditionKindLabel(ActivityFieldSchema schema) {
+    switch (schema.type) {
+      case FieldType.boolean:
+        return '참/거짓';
+      case FieldType.singleSelect:
+        return schema.options.map((o) => o.label).join(', ');
+      case FieldType.integer:
+      case FieldType.decimal:
+        return '숫자';
+      case FieldType.text:
+        return '텍스트';
     }
   }
 
@@ -98,6 +139,7 @@ class _CreateFolderScreenState extends ConsumerState<CreateFolderScreen> {
   void dispose() {
     _controller.dispose();
     _nameFocusNode.dispose();
+    _resultLabelController.dispose();
     super.dispose();
   }
 
@@ -149,6 +191,54 @@ class _CreateFolderScreenState extends ConsumerState<CreateFolderScreen> {
                 ),
               ),
             ),
+          if (_isResearchType) ...[
+            const SizedBox(height: 24),
+            CupertinoLabeledField(
+              label: '결과 이름',
+              controller: _resultLabelController,
+              placeholder: '예: 황금 추출, 딥워크 유지',
+            ),
+            const SizedBox(height: 24),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('조건', style: Theme.of(context).textTheme.titleMedium),
+                CupertinoButton(
+                  padding: EdgeInsets.zero,
+                  onPressed: _addResearchCondition,
+                  child: const Text('+ 조건 추가'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            if (_researchConditions.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  '조건을 하나 이상 추가해야 폴더를 만들 수 있어요.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                  ),
+                ),
+              )
+            else
+              for (var i = 0; i < _researchConditions.length; i++)
+                Card(
+                  child: ListTile(
+                    title: Text(_researchConditions[i].label),
+                    subtitle: Text(_conditionKindLabel(_researchConditions[i])),
+                    trailing: CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () =>
+                          setState(() => _researchConditions.removeAt(i)),
+                      child: const Icon(
+                        CupertinoIcons.xmark_circle_fill,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ),
+          ],
           const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,

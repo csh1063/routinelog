@@ -2,6 +2,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'activity_type.dart';
 import 'cafe_waiting/cafe_waiting_activity_type.dart';
+import 'research/research_activity_type.dart';
 import 'subway/subway_activity_type.dart';
 
 part 'activity_type_registry.g.dart';
@@ -12,6 +13,7 @@ part 'activity_type_registry.g.dart';
 List<ActivityType> activityTypeRegistry(Ref ref) => const [
   SubwayActivityType(),
   CafeWaitingActivityType(),
+  ResearchActivityType(),
 ];
 
 @riverpod

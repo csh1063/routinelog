@@ -20,7 +20,8 @@ class WeekdayProbabilityChart extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final records = ref.watch(activityRecordsStreamProvider(folderId)).value ?? const [];
+    final records =
+        ref.watch(activityRecordsStreamProvider(folderId)).value ?? const [];
     if (records.isEmpty) return const SizedBox.shrink();
 
     final filter = ref.watch(statsFilterControllerProvider(folderId));
@@ -46,7 +47,9 @@ class WeekdayProbabilityChart extends ConsumerWidget {
               width: 20,
               borderRadius: BorderRadius.circular(6),
               color: result.matchedCount == 0
-                  ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.15)
+                  ? Theme.of(
+                      context,
+                    ).colorScheme.primary.withValues(alpha: 0.15)
                   : Theme.of(context).colorScheme.primary,
             ),
           ],
@@ -65,7 +68,11 @@ class WeekdayProbabilityChart extends ConsumerWidget {
             barGroups: bars,
             titlesData: FlTitlesData(
               leftTitles: const AxisTitles(
-                sideTitles: SideTitles(showTitles: true, reservedSize: 32, interval: 50),
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  reservedSize: 32,
+                  interval: 50,
+                ),
               ),
               bottomTitles: AxisTitles(
                 sideTitles: SideTitles(
@@ -74,7 +81,10 @@ class WeekdayProbabilityChart extends ConsumerWidget {
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       weekdayLabel(value.toInt()),
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),

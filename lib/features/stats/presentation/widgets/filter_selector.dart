@@ -10,14 +10,24 @@ import '../../application/stats_providers.dart';
 /// 칸/문 같은 조건별 비교는 "베스트"/"어디서 앉을까"가 조합 순위로 이미 보여주므로
 /// 여기서 개별 필드 조건까지 고르게 하지 않는다.
 class FilterSelector extends ConsumerWidget {
-  const FilterSelector({super.key, required this.folderId});
+  const FilterSelector({
+    super.key,
+    required this.folderId,
+    this.showDayOfWeek = true,
+  });
 
   final String folderId;
+
+  /// false면 요일 선택기를 숨기고 시간대만 보여준다 — "나만의 공식"처럼 요일이
+  /// 조건으로서 의미가 없는 활동 유형에서 쓴다.
+  final bool showDayOfWeek;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final filter = ref.watch(statsFilterControllerProvider(folderId));
-    final controller = ref.read(statsFilterControllerProvider(folderId).notifier);
+    final controller = ref.read(
+      statsFilterControllerProvider(folderId).notifier,
+    );
 
     final dayOptions = [
       const CupertinoPickerOption<int?>(null, '전체'),
@@ -30,45 +40,53 @@ class FilterSelector extends ConsumerWidget {
         CupertinoPickerOption<int?>(minute, timeBucketLabel(minute)),
     ];
 
+    final timeSelector = CupertinoSelectRow(
+      label: '시간대',
+      valueLabel: filter.timeBucket == null
+          ? '전체'
+          : timeBucketLabel(filter.timeBucket!),
+      onTap: () async {
+        final result = await showCupertinoOptionSheet<int?>(
+          context: context,
+          title: '시간대',
+          options: timeOptions,
+          currentValue: filter.timeBucket,
+        );
+        if (result != null) controller.setTimeBucket(result.value);
+      },
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: CupertinoSelectRow(
-                label: '요일',
-                valueLabel: filter.dayOfWeek == null ? '전체' : weekdayLabel(filter.dayOfWeek!),
-                onTap: () async {
-                  final result = await showCupertinoOptionSheet<int?>(
-                    context: context,
-                    title: '요일',
-                    options: dayOptions,
-                    currentValue: filter.dayOfWeek,
-                  );
-                  if (result != null) controller.setDayOfWeek(result.value);
-                },
+        if (!showDayOfWeek)
+          timeSelector
+        else
+          Row(
+            children: [
+              Expanded(
+                child: CupertinoSelectRow(
+                  label: '요일',
+                  valueLabel: filter.dayOfWeek == null
+                      ? '전체'
+                      : weekdayLabel(filter.dayOfWeek!),
+                  onTap: () async {
+                    final result = await showCupertinoOptionSheet<int?>(
+                      context: context,
+                      title: '요일',
+                      options: dayOptions,
+                      currentValue: filter.dayOfWeek,
+                    );
+                    if (result != null) controller.setDayOfWeek(result.value);
+                  },
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: CupertinoSelectRow(
-                label: '시간대',
-                valueLabel: filter.timeBucket == null ? '전체' : timeBucketLabel(filter.timeBucket!),
-                onTap: () async {
-                  final result = await showCupertinoOptionSheet<int?>(
-                    context: context,
-                    title: '시간대',
-                    options: timeOptions,
-                    currentValue: filter.timeBucket,
-                  );
-                  if (result != null) controller.setTimeBucket(result.value);
-                },
-              ),
-            ),
-          ],
-        ),
-        if (filter.dayOfWeek != null || filter.timeBucket != null)
+              const SizedBox(width: 10),
+              Expanded(child: timeSelector),
+            ],
+          ),
+        if ((showDayOfWeek && filter.dayOfWeek != null) ||
+            filter.timeBucket != null)
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(

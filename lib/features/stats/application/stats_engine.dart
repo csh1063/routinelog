@@ -15,11 +15,16 @@ import '../domain/stats_result.dart';
 /// 싶을 때 [StatsEngine.computeRanking]의 dimensionKeys에 이 키를 넣어주면 된다.
 const timeBucketDimensionKey = 'timeBucket';
 
+/// [dayOfWeekOf]로 파생되는 요일 차원의 키. "웨이팅"처럼 오늘 요일이 아니라
+/// 전체 요일 중 가장 좋은 요일을 찾고 싶은 활동 유형의 조합 랭킹에 쓴다.
+const dayOfWeekDimensionKey = 'dayOfWeek';
+
 class StatsEngine {
   const StatsEngine._();
 
   static dynamic _dimensionValue(ActivityRecord record, String key) {
     if (key == timeBucketDimensionKey) return timeBucketOf(record.timestamp);
+    if (key == dayOfWeekDimensionKey) return dayOfWeekOf(record.timestamp);
     return record.fields[key];
   }
 
@@ -142,8 +147,9 @@ class StatsEngine {
       (r) => dimensionKeys.map((k) => _dimensionValue(r, k)).join('|'),
     );
 
-    final qualifying = groups.values.where((g) => g.length >= minSampleSize).toList()
-      ..sort((a, b) => b.length.compareTo(a.length));
+    final qualifying =
+        groups.values.where((g) => g.length >= minSampleSize).toList()
+          ..sort((a, b) => b.length.compareTo(a.length));
 
     return qualifying.take(limit).map((group) {
       final conditions = {
@@ -154,7 +160,9 @@ class StatsEngine {
       final stationBreakdown = <StationShare>[];
       if (outcomeDetailKey != null) {
         final detailGroups = groupBy<ActivityRecord, String>(
-          group.where((r) => '${r.fields[outcomeDetailKey] ?? ''}'.trim().isNotEmpty),
+          group.where(
+            (r) => '${r.fields[outcomeDetailKey] ?? ''}'.trim().isNotEmpty,
+          ),
           (r) => '${r.fields[outcomeDetailKey]}',
         );
         stationBreakdown.addAll(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../features/folders/domain/folder.dart';
 import '../activity_type.dart';
 import 'cafe_weather_options.dart';
 
@@ -16,19 +17,31 @@ class CafeWaitingActivityType extends ActivityType {
   String get id => 'cafeWaiting';
 
   @override
-  String get displayName => '카페/맛집 웨이팅';
+  String get displayName => '웨이팅';
 
   @override
   IconData get icon => Icons.local_cafe;
 
   @override
-  List<ActivityFieldSchema> get fieldSchema => const [
+  List<ActivityFieldSchema> fieldSchema(Folder folder) => const [
     ActivityFieldSchema(
       key: 'weather',
       label: '날씨',
       type: FieldType.singleSelect,
       options: cafeWeatherOptions,
       allowCustomValue: true,
+    ),
+    ActivityFieldSchema(
+      key: 'estimatedWaitMinutes',
+      label: '예상 대기시간(분)',
+      type: FieldType.integer,
+      min: 0,
+      includeInRanking: false,
+      includeInBestPattern: false,
+      // 60분까지는 10분 단위, 60분부터는 30분 단위로 -/+ 스테퍼로 고른다.
+      stepSize: 10,
+      largeStepThreshold: 60,
+      largeStepSize: 30,
     ),
     ActivityFieldSchema(
       key: 'entered',
@@ -38,14 +51,21 @@ class CafeWaitingActivityType extends ActivityType {
     ),
     ActivityFieldSchema(
       key: 'waitMinutes',
-      label: '대기한 시간(분)',
+      label: '실제 대기시간(분)',
       type: FieldType.integer,
       min: 0,
-      max: 60,
       // 연속값이라 조합 그룹핑(베스트/랭킹)에 넣으면 표본이 값마다 다 갈라진다 —
       // 기록에는 남기되 확률 계산 조합에는 넣지 않는다.
       includeInRanking: false,
       includeInBestPattern: false,
+      // 입장했을 때만 "몇 분 기다렸는지"가 의미 있다 — 입장 못 했으면 안 물어본다.
+      visibleOnlyWhenOutcomeTrue: true,
+      // 60분까지는 10분 단위, 60분부터는 30분 단위로 -/+ 스테퍼로 고른다.
+      stepSize: 10,
+      largeStepThreshold: 60,
+      largeStepSize: 30,
+      // 예상 대기시간을 적어뒀으면 실제 대기시간이 그 값으로 시작한다.
+      copyValueFromFieldKey: 'estimatedWaitMinutes',
     ),
   ];
 
@@ -53,8 +73,12 @@ class CafeWaitingActivityType extends ActivityType {
   String get outcomeFieldKey => 'entered';
 
   @override
-  Map<String, dynamic> get defaultFieldValues => const {
+  bool get rankAcrossAllWeekdays => true;
+
+  @override
+  Map<String, dynamic> defaultFieldValues(Folder folder) => const {
     'weather': 'sunny',
+    'estimatedWaitMinutes': 0,
     'entered': false,
     'waitMinutes': 0,
   };

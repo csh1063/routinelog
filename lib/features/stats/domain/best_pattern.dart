@@ -23,7 +23,11 @@ class BestPattern {
 /// [BestPattern.stationBreakdown] 한 줄 — 특정 값(예: 앉은 역)이 그 조합 안에서
 /// 몇 건, 몇 %를 차지했는지.
 class StationShare {
-  const StationShare({required this.value, required this.count, required this.share});
+  const StationShare({
+    required this.value,
+    required this.count,
+    required this.share,
+  });
 
   final String value;
   final int count;

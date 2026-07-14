@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../features/folders/domain/folder.dart';
 import '../activity_type.dart';
 import 'subway_directions.dart';
 import 'subway_lines.dart';
@@ -22,7 +23,7 @@ class SubwayActivityType extends ActivityType {
   IconData get icon => Icons.directions_subway;
 
   @override
-  List<ActivityFieldSchema> get fieldSchema => const [
+  List<ActivityFieldSchema> fieldSchema(Folder folder) => const [
     ActivityFieldSchema(
       key: 'line',
       label: '호선',
@@ -93,7 +94,7 @@ class SubwayActivityType extends ActivityType {
   String get outcomeFieldKey => 'seated';
 
   @override
-  Map<String, dynamic> get defaultFieldValues => const {
+  Map<String, dynamic> defaultFieldValues(Folder folder) => const {
     'line': '2호선',
     'direction': '',
     'carNumber': 1,

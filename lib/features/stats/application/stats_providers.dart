@@ -6,6 +6,7 @@ import '../../../activity_types/activity_type_registry.dart';
 import '../../../core/utils/day_of_week.dart';
 import '../../activity_log/application/activity_record_providers.dart';
 import '../../folders/application/folder_providers.dart';
+import '../../folders/domain/folder.dart';
 import '../domain/best_pattern.dart';
 import '../domain/ranking_entry.dart';
 import '../domain/stats_filter.dart';
@@ -20,7 +21,9 @@ class StatsFilterController extends _$StatsFilterController {
   StatsFilter build(String folderId) => const StatsFilter();
 
   void setFieldCondition(String key, dynamic value) {
-    state = state.copyWith(fieldConditions: {...state.fieldConditions, key: value});
+    state = state.copyWith(
+      fieldConditions: {...state.fieldConditions, key: value},
+    );
   }
 
   void clearFieldCondition(String key) {
@@ -41,7 +44,8 @@ class StatsFilterController extends _$StatsFilterController {
 
 @riverpod
 StatsResult statsResult(Ref ref, String folderId) {
-  final records = ref.watch(activityRecordsStreamProvider(folderId)).value ?? const [];
+  final records =
+      ref.watch(activityRecordsStreamProvider(folderId)).value ?? const [];
   final filter = ref.watch(statsFilterControllerProvider(folderId));
   final folder = ref.watch(folderByIdProvider(folderId));
   final outcomeKey = ref
@@ -57,14 +61,24 @@ StatsResult statsResult(Ref ref, String folderId) {
 
 /// [dimensionKeys]/[outcomeDetailKey]는 "베스트"·"어디서 앉을까"가 공유하는 조합
 /// 정의라 여기 한 곳에서 만든다.
-(List<String> dimensionKeys, String? outcomeDetailKey) _bestPatternDimensions(ActivityType type) {
+(List<String> dimensionKeys, String? outcomeDetailKey) _bestPatternDimensions(
+  ActivityType type,
+  Folder folder,
+) {
+  final schema = type.fieldSchema(folder);
   final dimensionKeys = [
-    ...type.fieldSchema
-        .where((f) => !f.isOutcomeField && !f.visibleOnlyWhenOutcomeTrue && f.includeInBestPattern)
+    if (type.rankAcrossAllWeekdays) dayOfWeekDimensionKey,
+    ...schema
+        .where(
+          (f) =>
+              !f.isOutcomeField &&
+              !f.visibleOnlyWhenOutcomeTrue &&
+              f.includeInBestPattern,
+        )
         .map((f) => f.key),
     timeBucketDimensionKey,
   ];
-  final outcomeDetailKey = type.fieldSchema
+  final outcomeDetailKey = schema
       .firstWhereOrNull((f) => f.visibleOnlyWhenOutcomeTrue)
       ?.key;
   return (dimensionKeys, outcomeDetailKey);
@@ -75,13 +89,17 @@ StatsResult statsResult(Ref ref, String folderId) {
 /// 선택 안 했으면 null이라 전체 기록으로 계산된다).
 @riverpod
 BestPattern? bestPatternResult(Ref ref, String folderId, {int? dayOfWeek}) {
-  final allRecords = ref.watch(activityRecordsStreamProvider(folderId)).value ?? const [];
+  final allRecords =
+      ref.watch(activityRecordsStreamProvider(folderId)).value ?? const [];
   final records = dayOfWeek == null
       ? allRecords
       : allRecords.where((r) => dayOfWeekOf(r.timestamp) == dayOfWeek).toList();
   final folder = ref.watch(folderByIdProvider(folderId));
   final type = ref.watch(activityTypeByIdProvider(folder.activityTypeId));
-  final (dimensionKeys, outcomeDetailKey) = _bestPatternDimensions(type);
+  final (dimensionKeys, outcomeDetailKey) = _bestPatternDimensions(
+    type,
+    folder,
+  );
 
   return StatsEngine.computeBestPattern(
     records: records,
@@ -102,13 +120,17 @@ List<BestPattern> topBestPatterns(
   int? dayOfWeek,
   int limit = 3,
 }) {
-  final allRecords = ref.watch(activityRecordsStreamProvider(folderId)).value ?? const [];
+  final allRecords =
+      ref.watch(activityRecordsStreamProvider(folderId)).value ?? const [];
   final records = dayOfWeek == null
       ? allRecords
       : allRecords.where((r) => dayOfWeekOf(r.timestamp) == dayOfWeek).toList();
   final folder = ref.watch(folderByIdProvider(folderId));
   final type = ref.watch(activityTypeByIdProvider(folder.activityTypeId));
-  final (dimensionKeys, outcomeDetailKey) = _bestPatternDimensions(type);
+  final (dimensionKeys, outcomeDetailKey) = _bestPatternDimensions(
+    type,
+    folder,
+  );
 
   return StatsEngine.computeTopPatterns(
     records: records,
@@ -129,7 +151,8 @@ List<RankingEntry> fieldBreakdown(
   String fieldKey, {
   int minSampleSize = 2,
 }) {
-  final records = ref.watch(activityRecordsStreamProvider(folderId)).value ?? const [];
+  final records =
+      ref.watch(activityRecordsStreamProvider(folderId)).value ?? const [];
   final folder = ref.watch(folderByIdProvider(folderId));
   final outcomeKey = ref
       .watch(activityTypeByIdProvider(folder.activityTypeId))

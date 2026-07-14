@@ -62,7 +62,7 @@ final class ActivityTypeRegistryProvider
 }
 
 String _$activityTypeRegistryHash() =>
-    r'36af0cb9b28ecfcc77c1f1a38671269ad0e8db94';
+    r'39677647fb2090e41e3ebd1c71aba95db605417d';
 
 @ProviderFor(activityTypeById)
 final activityTypeByIdProvider = ActivityTypeByIdFamily._();
